@@ -1,0 +1,4045 @@
+<!doctype html>
+<html lang="ko">
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>GraphCoT Lab · 지연 탐색기</title>
+  <link rel="icon" href="data:," />
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      background: #f4f6f9;
+      color: #192841;
+      font:
+        14px/1.5 -apple-system,
+        BlinkMacSystemFont,
+        "Apple SD Gothic Neo",
+        "Malgun Gothic",
+        sans-serif;
+      font-variant-numeric: tabular-nums;
+      word-break: keep-all;
+    }
+    button,
+    select,
+    .file {
+      font: inherit;
+      color: inherit;
+      cursor: pointer;
+      border: 1px solid #d1d9e6;
+      background: white;
+      border-radius: 8px;
+      padding: 8px 13px;
+      font-weight: 600;
+    }
+    button:hover,
+    select:hover,
+    .file:hover {
+      border-color: #315ee3;
+    }
+    button:focus-visible,
+    select:focus-visible {
+      outline: 3px solid #86b1ff;
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: default;
+    }
+    header {
+      background: #122138;
+      color: #fff;
+    }
+    .wrap {
+      width: min(1192px, 95%);
+      margin: auto;
+    }
+    .line,
+    .brand,
+    .actions,
+    nav,
+    .legend,
+    .switch {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .line {
+      justify-content: space-between;
+    }
+    .brand {
+      height: 62px;
+      font-size: 18px;
+      font-weight: 750;
+      letter-spacing: -0.4px;
+    }
+    .brand i {
+      height: 18px;
+      border-left: 1px solid #45617d;
+    }
+    .brand span,
+    header .line > span {
+      font-size: 13px;
+      color: #b9cae5;
+      font-weight: 500;
+    }
+    .brand svg {
+      width: 30px;
+    }
+    .tools {
+      background: white;
+      border-bottom: 1px solid #dce2ea;
+    }
+    .tools > .wrap {
+      min-height: 61px;
+    }
+    nav button,
+    .switch button {
+      background: none;
+      border: none;
+      color: #65758b;
+    }
+    nav button {
+      border-bottom: 3px solid transparent;
+      border-radius: 0;
+      padding: 19px 7px 16px;
+    }
+    nav button.on {
+      color: #164acc;
+      border-color: #164acc;
+    }
+    nav span {
+      margin-right: 7px;
+      font-size: 11px;
+    }
+    select {
+      max-width: 100%;
+      padding-right: 20px;
+    }
+    .switch {
+      gap: 3px;
+      background: #ebeff6;
+      border-radius: 9px;
+      padding: 3px;
+    }
+    .switch button {
+      padding: 6px 12px;
+      font-size: 13px;
+    }
+    .switch .on {
+      background: white;
+      color: #164acc;
+      box-shadow: 0 1px 3px #142c4c1c;
+    }
+    main {
+      padding: 24px 0 36px;
+    }
+    h1,
+    h2,
+    h3,
+    p {
+      margin: 0;
+    }
+    h1 {
+      font-size: 26px;
+      line-height: 1.4;
+      letter-spacing: -0.9px;
+    }
+    h2 {
+      font-size: 17px;
+      letter-spacing: -0.4px;
+    }
+    h3 {
+      font-size: 15px;
+    }
+    p,
+    .muted,
+    small {
+      color: #617089;
+    }
+    small {
+      font-size: 12px;
+    }
+    .lead {
+      margin: 6px 0 18px;
+    }
+    .panel {
+      background: white;
+      border: 1px solid #dce2eb;
+      border-radius: 14px;
+      padding: 20px;
+      box-shadow: 0 2px 4px #13223904;
+      min-width: 0;
+    }
+    .legend {
+      gap: 15px;
+      font-size: 12px;
+      color: #52637c;
+    }
+    .sw {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 3px;
+      margin-right: 5px;
+      vertical-align: 0;
+    }
+    .kpi,
+    .two {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin: 14px 0;
+    }
+    .two {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .kpi .panel {
+      padding: 14px 18px;
+    }
+    .kpi strong {
+      display: block;
+      font-size: 24px;
+      letter-spacing: -0.6px;
+      margin: 4px 0;
+    }
+    strong em,
+    .num em {
+      font-size: 13px;
+      color: #67758d;
+      font-weight: 500;
+      font-style: normal;
+      letter-spacing: 0;
+    }
+    .num {
+      font-size: 26px;
+      font-weight: 750;
+      letter-spacing: -1px;
+    }
+    .primary {
+      color: white;
+      background: #2155c9;
+      border-color: #2155c9;
+    }
+    .primary:hover {
+      background: #183fa4;
+    }
+    .tag {
+      display: inline-block;
+      border-radius: 6px;
+      background: #edf2ff;
+      color: #2e50a8;
+      font-size: 12px;
+      font-weight: 650;
+      padding: 4px 9px;
+    }
+    .matrix {
+      display: grid;
+      align-items: stretch;
+      margin: 14px 0;
+      gap: 10px;
+    }
+    .axis {
+      align-self: center;
+      text-align: center;
+      font-weight: 600;
+      font-size: 13px;
+      color: #536582;
+    }
+    .axis:first-child {
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .cell {
+      display: block;
+      text-align: left;
+      padding: 14px 17px;
+      background: var(--bg);
+      border: 1px solid var(--edge);
+      transition: 0.12s;
+      min-width: 0;
+    }
+    .cell:hover {
+      box-shadow: 0 4px 13px #24334419;
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+    .cell .line {
+      gap: 3px;
+    }
+    .cell .line:last-child {
+      font-size: 12px;
+    }
+    .cell .line:last-child small {
+      font-size: 11.5px;
+    }
+    .cell .line:last-child {
+      align-items: baseline;
+    }
+    .lead strong {
+      color: #273f65;
+    }
+    .cell .num {
+      margin: 6px 0;
+    }
+    .cell b {
+      color: var(--accent);
+      font-size: 13px;
+    }
+    .cell small {
+      font-weight: 500;
+    }
+    .bar {
+      display: flex;
+      height: 10px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #eff3fa;
+      margin: 10px 0;
+    }
+    .bar span {
+      display: block;
+    }
+    .fact {
+      background: #edf3fc;
+      border-left: 3px solid #4274d9;
+      padding: 13px 16px;
+      font-size: 13px;
+      margin-top: 16px;
+      border-radius: 0 8px 8px 0;
+      line-height: 1.65;
+    }
+    .panel + .panel.full {
+      margin-top: 14px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+    }
+    th,
+    td {
+      text-align: right;
+      border-bottom: 1px solid #e8edf4;
+      padding: 9px 10px;
+    }
+    th {
+      color: #596982;
+      font-weight: 600;
+      font-size: 12px;
+      background: #f7f9fc;
+    }
+    td:first-child,
+    th:first-child {
+      text-align: left;
+    }
+    tr:last-child td {
+      border: 0;
+    }
+    .up {
+      color: #a84912;
+    }
+    .down {
+      color: #087963;
+    }
+    .plot svg {
+      width: 100%;
+      display: block;
+      overflow: visible;
+    }
+    .plot {
+      margin-top: 12px;
+      min-width: 0;
+    }
+    .plot text {
+      font-size: 12px;
+      fill: #546681;
+    }
+    .plot rect[data-info]:hover {
+      stroke: #152438;
+      stroke-width: 1.4px;
+    }
+    #tip {
+      position: fixed;
+      display: none;
+      z-index: 20;
+      max-width: 310px;
+      padding: 10px 13px;
+      border-radius: 7px;
+      background: #0e1b30;
+      color: white;
+      pointer-events: none;
+      font-size: 12px;
+      white-space: pre-line;
+      box-shadow: 0 3px 14px #14203428;
+    }
+    .strip {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+      margin: 12px 0;
+    }
+    .strip > div {
+      border-left: 3px solid #9db9eb;
+      background: #f5f8fc;
+      padding: 8px 12px;
+    }
+    .strip b,
+    .strip small {
+      display: block;
+    }
+    .chart {
+      height: 95px;
+    }
+    .chart:empty {
+      display: none;
+    }
+    .caption {
+      font-size: 12px;
+      color: #60708a;
+      margin-top: 9px;
+    }
+    .hover {
+      color: #214ca0;
+    }
+    .summarybox {
+      margin-top: 10px;
+    }
+    .big {
+      font-size: 20px;
+      letter-spacing: -0.5px;
+    }
+    .compare-select select {
+      width: 100%;
+    }
+    .file {
+      display: inline-block;
+      margin-top: 17px;
+    }
+    .hint {
+      font-size: 12px;
+      color: #556881;
+    }
+    .tfoot {
+      font-size: 12px;
+      color: #6b7990;
+      padding-top: 16px;
+    }
+    .compact .panel {
+      padding: 14px;
+    }
+    .compact .chart {
+      height: 90px;
+    }
+    #chooser {
+      display: none;
+    }
+    @media (max-width: 880px) {
+      .two,
+      .kpi {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+      .tools .wrap {
+        padding-bottom: 10px;
+      }
+      .compact {
+        grid-template-columns: 1fr;
+      }
+      .panel {
+        padding: 13px;
+      }
+      .cell {
+        padding: 9px;
+      }
+      .num {
+        font-size: 21px;
+      }
+      .legacy {
+        grid-template-columns: 80px repeat(2, minmax(0, 1fr)) !important;
+      }
+      .legacy .axis {
+        display: none;
+      }
+      .legacy .cell:before {
+        content: attr(aria-label);
+        display: block;
+        font-size: 11px;
+        color: #4c5e80;
+      }
+      .legacy {
+        display: flex;
+        flex-wrap: wrap;
+      }
+      .legacy button {
+        width: 47%;
+      }
+      header .line > span {
+        display: none;
+      }
+      .plot {
+        min-height: 80px;
+      }
+      th,
+      td {
+        padding: 6px 3px;
+        font-size: 11px;
+      }
+      .strip {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 580px) {
+      .two {
+        grid-template-columns: 1fr;
+      }
+      .wrap {
+        width: 96%;
+      }
+      nav {
+        gap: 5px;
+      }
+      nav button {
+        font-size: 12px;
+      }
+      .matrix {
+        gap: 5px;
+      }
+      .axis {
+        font-size: 11px;
+      }
+      .cell .num {
+        font-size: 17px;
+      }
+      .kpi .panel {
+        padding: 10px;
+      }
+      .kpi strong {
+        font-size: 19px;
+      }
+      .legend {
+        gap: 7px;
+      }
+      .brand {
+        font-size: 16px;
+      }
+      .panel {
+        padding: 10px;
+      }
+      h1 {
+        font-size: 22px;
+      }
+      .tools select {
+        max-width: 260px;
+      }
+      select {
+        font-size: 12px;
+      }
+    }
+
+    .story {
+      display: grid;
+      grid-template-columns: minmax(0, 0.82fr) minmax(0, 1.18fr);
+      gap: 16px 26px;
+      margin-bottom: 20px;
+      padding: 18px 20px;
+      word-break: keep-all;
+    }
+    .story h2 {
+      font-size: 14px;
+      color: #164acc;
+      margin-bottom: 7px;
+    }
+    .story blockquote {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.52;
+      letter-spacing: -0.4px;
+      margin: 9px 0;
+    }
+    .story p {
+      font-size: 13px;
+      line-height: 1.6;
+      color: #485d78;
+    }
+    .story td,
+    .story th {
+      text-align: left;
+      padding: 6px 8px;
+    }
+    .story th:first-child {
+      width: 34px;
+    }
+    .story th:nth-child(2) {
+      width: 34%;
+    }
+    .story .turns-note,
+    .hubtext p + p {
+      margin-top: 7px;
+    }
+    .hubtext ul {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 34px;
+      padding-left: 17px;
+      margin: 7px 0 0;
+      color: #253f61;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .story code,
+    .op {
+      color: #165783;
+      font:
+        600 12px/1.5 ui-monospace,
+        monospace;
+    }
+    .hubtext {
+      grid-column: 1/-1;
+      border-top: 1px solid #e0e7f0;
+      padding-top: 10px;
+    }
+    .axis .degree {
+      display: block;
+      color: #203757;
+      font-size: 17px;
+      margin-bottom: 4px;
+    }
+    .axis small {
+      display: block;
+    }
+    .maphead {
+      margin-bottom: 12px;
+    }
+    .maphead .actions {
+      gap: 6px;
+    }
+    .thinkseq {
+      display: grid;
+      align-content: center;
+      padding: 8px 16px;
+      background: #f6f8fb;
+      border-radius: 8px;
+    }
+    .thinkseq > div {
+      display: flex;
+      justify-content: space-between;
+      padding: 7px 0;
+      gap: 5px;
+      font-size: 13px;
+    }
+    .thinkseq > div + div {
+      border-top: 1px solid #e2e8f1;
+    }
+    .thinkseq span {
+      font-variant-numeric: tabular-nums;
+    }
+    .viewtools {
+      margin: 14px 0;
+    }
+    .flow-note {
+      position: sticky;
+      top: 0;
+      z-index: 4;
+      background: #eef3ff;
+      padding: 10px 14px;
+      color: #2b477b;
+      font-size: 13px;
+      border-left: 3px solid #416fea;
+      margin-bottom: 14px;
+    }
+    .flow-panel {
+      display: grid;
+      grid-template-columns: minmax(0, 1.72fr) minmax(360px, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+    .flow-main {
+      min-width: 0;
+    }
+    .flow-main .panel,
+    .stages {
+      padding: 16px;
+    }
+    .flow-main .fact {
+      margin-top: 8px;
+      padding: 8px 12px;
+    }
+    .flow-main .legend {
+      gap: 9px;
+    }
+    .flow-main .plot {
+      margin-top: 8px;
+    }
+    .flow-main .plot text {
+      font-size: 11px;
+    }
+    .stages .turn {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      color: #445b7d;
+      font-weight: 700;
+      padding: 7px 9px;
+      background: #f1f5fa;
+      border-radius: 5px;
+      font-size: 13px;
+      margin: 10px 0 4px;
+    }
+    .stages .turn:first-child {
+      margin-top: 0;
+    }
+    .stages button {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+      align-items: center;
+      width: 100%;
+      text-align: left;
+      padding: 6px 8px;
+      border: 1px solid transparent;
+      gap: 0 4px;
+      border-radius: 6px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .stages button + button {
+      margin-top: 1px;
+    }
+    .stages button:hover {
+      background: #f5f8fe;
+    }
+    .stages button[aria-pressed="true"] {
+      border-color: #5883e8;
+      color: #133b9a;
+      background: #eef4ff;
+    }
+    .stages button > span:first-child {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+    .stages button b {
+      font-size: 11px;
+      letter-spacing: 0.2px;
+      border-radius: 4px;
+      padding: 2px 5px;
+      color: #1e4f9d;
+      background: #e5eeff;
+    }
+    .stages button b.cpu {
+      color: #106957;
+      background: #def4eb;
+    }
+    .stages button small {
+      font-size: 11.5px;
+      color: #53637b;
+      grid-column: 1/-1;
+      font-weight: 450;
+    }
+    .stages p {
+      font-size: 12px;
+      margin: 10px 2px 4px;
+    }
+    .flow-detail {
+      margin-top: 12px;
+    }
+    .flow-detail pre {
+      font:
+        12.5px/1.5 ui-monospace,
+        "SF Mono",
+        monospace;
+      background: #f4f7fb;
+      color: #163a57;
+      padding: 10px 12px;
+      margin: 6px 0 10px;
+      border-radius: 6px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      overflow-wrap: anywhere;
+    }
+    .flow-detail pre:last-child {
+      margin-bottom: 0;
+    }
+    .flow-detail h3 {
+      margin-top: 12px;
+      font-size: 13px;
+    }
+    .flow-detail small {
+      display: block;
+      margin-top: 6px;
+    }
+    .flow-detail details {
+      margin: 8px 0 0;
+    }
+    .flow-detail summary {
+      color: #2756ac;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .stages .origin,
+    .flow-detail .origin {
+      color: #165783;
+      font-size: 12px;
+    }
+    .flow-main .plot [data-sid] {
+      transition: opacity 0.15s;
+    }
+    .plot.focused [data-sid]:not(.active) {
+      opacity: 0.5;
+    }
+    .flow-main .plot rect.active {
+      opacity: 1;
+    }
+    .focused .outline {
+      pointer-events: none;
+      fill: none;
+      stroke: #0f264c;
+      stroke-width: 2;
+      vector-effect: non-scaling-stroke;
+    }
+    .turn-summary {
+      overflow: auto;
+    }
+    .mode-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: #344c69;
+    }
+    .routes {
+      margin: 10px 0 0;
+      font-size: 13px;
+    }
+    @media (max-width: 960px) {
+      .story,
+      .flow-panel {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .flow-main .plot text {
+        font-size: 12px;
+      }
+      .story .hubtext {
+        grid-column: auto;
+      }
+      .actions,
+      .line > div {
+        max-width: 100%;
+      }
+      .stages {
+        order: -1;
+      }
+      .flow-main {
+        scroll-margin-top: 8px;
+      }
+    }
+    @media (max-width: 675px) {
+      .story .tablewrap {
+        overflow: auto;
+      }
+      .story table {
+        min-width: 430px;
+      }
+      .matrix:not(.legacy) {
+        grid-template-columns: minmax(0, 1fr) !important;
+      }
+      .matrix:not(.legacy) .axis:not(.hubaxis) {
+        display: none;
+      }
+      .axis .degree,
+      .axis small {
+        display: inline;
+        margin-right: 8px;
+      }
+      .hubaxis {
+        margin-top: 10px;
+      }
+      .cell:before {
+        display: block;
+        content: attr(aria-label);
+        font-size: 11px;
+      }
+      .flow-main .legend {
+        font-size: 11px;
+      }
+      .flow-main .panel {
+        padding: 10px;
+      }
+      .stages button {
+        padding: 6px;
+      }
+      .compare-select {
+        max-width: 100%;
+      }
+      .story blockquote {
+        font-size: 16px;
+      }
+    }
+    .thinking-estimate {
+      display: flex;
+      gap: 12px;
+      align-items: baseline;
+      flex-wrap: wrap;
+      font-size: 14px;
+      line-height: 1.65;
+      background: #eef3ff;
+      border-left: 3px solid #416fea;
+      padding: 13px 16px;
+      border-radius: 0 8px 8px 0;
+    }
+    .thinking-estimate .tag {
+      background: #dce7ff;
+    }
+    .thinking-estimate div {
+      flex: 1 1 375px;
+    }
+    .thinking-estimate small {
+      display: block;
+      margin-top: 4px;
+      color: #495e80;
+    }
+    .thinking-estimate strong {
+      color: #674126;
+    }
+    .fetch-range {
+      color: #43536d;
+    }
+    .fetch-range b {
+      color: #066d60;
+    }
+    .xnav,
+    .xfilters,
+    .xtrade,
+    .xlegend,
+    .xrow,
+    .xroute {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .xbar {
+      padding: 14px 18px;
+      margin: 0 0 18px;
+    }
+    .xnav button {
+      font-weight: 650;
+      font-size: 13px;
+      padding: 7px 13px;
+      background: #f5f7fb;
+      color: #415577;
+      border: 1px solid #dce4ef;
+      border-radius: 8px;
+    }
+    .xnav button.on {
+      background: #193d78;
+      border-color: #193d78;
+      color: white;
+    }
+    .xnav button:hover {
+      box-shadow: 0 0 0 2px #c0d7ff;
+    }
+    .xfilters {
+      margin-top: 12px;
+      border-top: 1px solid #e6ebf4;
+      padding-top: 12px;
+      gap: 9px 18px;
+    }
+    .xfilters label {
+      display: flex;
+      gap: 7px;
+      align-items: center;
+      font-weight: 600;
+      color: #60718c;
+      font-size: 12px;
+    }
+    .xfilters select {
+      font-size: 13px;
+      padding: 6px 9px;
+      max-width: 220px;
+    }
+    .xnav .muted {
+      font-size: 12px;
+      margin-left: auto;
+    }
+    .xwrap {
+      word-break: keep-all;
+    }
+    .xwrap .panel {
+      padding: 18px;
+      margin: 0;
+    }
+    .xwrap p {
+      font-size: 13px;
+      line-height: 1.65;
+    }
+    .xwrap .lead {
+      margin: 6px 0 14px;
+      font-size: 14px;
+    }
+    .xpanes {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      margin: 12px 0;
+    }
+    .xpanes.three {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .xpanes .xsel {
+      border-color: #668edf;
+      box-shadow: inset 0 3px #3869cf;
+    }
+    .xwrap .xrow {
+      justify-content: space-between;
+    }
+    .xwrap .xlegend {
+      font-size: 12px;
+      gap: 16px;
+      margin: 10px 0;
+      color: #415577;
+    }
+    .xwrap .xlegend span {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    .xhead {
+      color: #4a6386;
+      font-size: 13px;
+      font-weight: 600;
+    }
+    .xnum {
+      font-variant-numeric: tabular-nums;
+      font-size: 24px;
+      letter-spacing: -0.65px;
+      font-weight: 720;
+    }
+    .xtrade {
+      margin: 12px 0;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+    .xtrade small {
+      display: block;
+      font-size: 12px;
+      margin-bottom: 2px;
+    }
+    .xtrade b {
+      font-variant-numeric: tabular-nums;
+      font-size: 16px;
+    }
+    .xtext {
+      border-left: 3px solid #4676d8;
+      background: #edf4ff;
+      padding: 10px 14px;
+      margin: 12px 0;
+      color: #273e61;
+      font-size: 13px;
+    }
+    .xwrap .xtable {
+      overflow: auto;
+    }
+    .xwrap table {
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+    .xwrap th,
+    .xwrap td {
+      padding: 7px 8px;
+    }
+    .xwrap td:first-child {
+      font-weight: 600;
+    }
+    .xwrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .xwrap details {
+      margin-top: 10px;
+      border-top: 1px solid #e0e8f3;
+      padding-top: 8px;
+    }
+    .xwrap summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 13px;
+      color: #244c89;
+    }
+    .xwrap .xsql {
+      font-size: 11px;
+      line-height: 1.45;
+    }
+    .xwrap pre {
+      max-height: 560px;
+      overflow: auto;
+      background: #f3f6fb;
+      color: #1d3756;
+      padding: 11px;
+      font:
+        12px/1.55 ui-monospace,
+        monospace;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      word-break: break-word;
+    }
+    .xroute {
+      gap: 5px;
+      font-size: 12px;
+      margin-top: 6px;
+    }
+    .xr {
+      border-radius: 4px;
+      padding: 3px 7px;
+      min-width: 33px;
+      background: #e2ebff;
+      color: #194799;
+      text-align: center;
+      font-weight: 650;
+    }
+    .xr.r1 {
+      background: #def4ea;
+      color: #106450;
+    }
+    .xr.r2 {
+      background: #f3e7ff;
+      color: #713fa3;
+    }
+    .xroute small {
+      margin-left: auto;
+    }
+    .xmini {
+      display: block;
+      min-width: 43px;
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    .xmini i {
+      display: block;
+      background: #eaf0f7;
+      margin-top: 3px;
+      border-radius: 2px;
+      height: 5px;
+      overflow: hidden;
+    }
+    .xmini b {
+      display: block;
+      height: 100%;
+    }
+    .xcompare .xtable table {
+      font-size: 12px;
+    }
+    .xcompare .xtable td,
+    .xcompare .xtable th {
+      padding: 9px 5px;
+    }
+    .xcompare h2 {
+      font-size: 18px;
+    }
+    .xcompare .xrow {
+      margin-bottom: 4px;
+    }
+    .xcompare p {
+      line-height: 1.55;
+      margin: 6px 0 10px;
+    }
+    .xcompare .xfoot {
+      margin: 10px 0 2px;
+      color: #244675;
+      font-size: 13px;
+    }
+    .xsummary {
+      font-size: 14px;
+      font-weight: 600;
+      margin-top: 18px;
+      color: #203e67;
+    }
+    .xbars {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 24px;
+      margin: 14px 0;
+    }
+    .xbarrow {
+      display: grid;
+      grid-template-columns: 82px minmax(0, 1fr) 42px;
+      gap: 7px;
+      align-items: center;
+      font-size: 12px;
+      margin-top: 9px;
+    }
+    .xbarrow i {
+      display: block;
+      background: #edf1f7;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+    .xbarrow em {
+      display: block;
+      height: 13px;
+    }
+    .xbarrow b {
+      text-align: right;
+    }
+    .xwarn {
+      color: #a63828;
+      font-size: 12px;
+      line-height: 1.6;
+    }
+    .xsmall {
+      font-size: 12px;
+    }
+    .xstrip {
+      margin-top: 10px;
+      border-top: 1px solid #dce4ee;
+      padding: 9px 0 0;
+    }
+    .xstrip strong {
+      font-size: 13px;
+    }
+    .xfigure {
+      min-height: 32px;
+    }
+    .xwrap .xs {
+      font-weight: 600;
+      color: #223f65;
+    }
+    @media (max-width: 900px) {
+      .xpanes,
+      .xpanes.three,
+      .xmini {
+        display: block;
+        min-width: 43px;
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      .xmini i {
+        display: block;
+        background: #eaf0f7;
+        margin-top: 3px;
+        border-radius: 2px;
+        height: 5px;
+        overflow: hidden;
+      }
+      .xmini b {
+        display: block;
+        height: 100%;
+      }
+      .xcompare .xtable table {
+        font-size: 12px;
+      }
+      .xcompare .xtable td,
+      .xcompare .xtable th {
+        padding: 9px 5px;
+      }
+      .xcompare h2 {
+        font-size: 18px;
+      }
+      .xcompare .xrow {
+        margin-bottom: 4px;
+      }
+      .xcompare p {
+        line-height: 1.55;
+        margin: 6px 0 10px;
+      }
+      .xcompare .xfoot {
+        margin: 10px 0 2px;
+        color: #244675;
+        font-size: 13px;
+      }
+      .xsummary {
+        font-size: 14px;
+        font-weight: 600;
+        margin-top: 18px;
+        color: #203e67;
+      }
+      .xbars {
+        grid-template-columns: 1fr;
+      }
+      .xnav .muted {
+        margin-left: 0;
+      }
+      .xwrap .panel {
+        padding: 13px;
+      }
+    }
+  </style>
+  <header>
+    <div class="wrap line">
+      <div class="brand">
+        <svg viewBox="0 0 32 32" fill="#8fc4ff">
+          <path
+            d="M6 17L16 6 27 16 16 26Z M6 17H27"
+            stroke="#8fc4ff"
+            stroke-width="2"
+            fill="none"
+          />
+          <circle cx="6" cy="17" r="4" />
+          <circle cx="16" cy="6" r="4" />
+          <circle cx="27" cy="16" r="4" fill="#6cddbf" />
+          <circle cx="16" cy="26" r="4" />
+        </svg>
+        GraphCoT Lab <i></i><span>그래프 에이전트 지연 탐색기 · 저장된 측정</span>
+      </div>
+      <span
+        >DeepSeek V4.1 Flash 1214　 /　 vLLM 0.34.0　 /　 Neo4j 5.26.32　 /　
+        B200 × 3</span
+      >
+    </div>
+  </header>
+  <div class="tools">
+    <div class="wrap line">
+      <nav id="tabs"></nav>
+      <div id="scope" class="actions"></div>
+    </div>
+  </div>
+  <main id="main" class="wrap">
+    <div class="panel">
+      <h1>실험 데이터 열기</h1>
+      <p>같은 폴더의 data.json을 선택하세요.</p>
+      <label class="file primary"
+        >data.json 열기<input type="file" accept=".json" id="chooser"
+      /></label>
+    </div>
+  </main>
+  <div id="tip"></div>
+  <script>
+    const $ = (id) => document.getElementById(id),
+      main = $("main");
+    let runs = [],
+      examples = [],
+      showFlow = false,
+      steps = [],
+      stepIndex = 0,
+      mode = 0,
+      series = "legacy",
+      replay = "all",
+      a = 0,
+      b = 1,
+      pick = 0,
+      quantileIndex = 0,
+      charts = [];
+    const phases = {
+      queue: ["엔진 대기", "#d49b20"],
+      prefill: ["Prefill", "#1672d2"],
+      decode: ["Decode", "#6450bf"],
+      fetch: ["그래프 조회", "#058474"],
+      other: ["기타", "#9daabd"],
+    };
+    const color = {
+      bolt_rtt: "#7c5c3e",
+      ...Object.fromEntries(Object.keys(phases).map((k) => [k, phases[k][1]])),
+      queue_wait: "#d49b20",
+      tool_call: "#cf6b37",
+      neo4j_query: "#058474",
+    };
+    const labels = {
+      resident: "같은 워커",
+      away: "다른 워커",
+      reset1: "새 키 ①",
+      reset2: "새 키 ②",
+      C: "C · 요약 1건",
+      D: "D · 상세 1,024건",
+    };
+    const sn = {
+      legacy: "기존 288개 대화 · 워커와 캐시",
+      b4: "송금 경로 추적 · 1,024개 경로",
+      b9: "조건부 · 중간 계좌당 송금 9건",
+    };
+    const lex = () => series === "legacy";
+    const n = (v, d = 2) =>
+      v == null
+        ? "—"
+        : v.toLocaleString("ko-KR", {
+            maximumFractionDigits: d,
+            minimumFractionDigits: d,
+          });
+    const ms = (v) => (v == null ? "—" : n(v) + " ms");
+    const pct = (v) => (v == null ? "미측정" : n(100 * v, 1) + "%");
+    const q = (list, p = 0.5) => {
+      let u = list.filter(Number.isFinite).sort((x, y) => x - y);
+      if (!u.length) return null;
+      let i = p * (u.length - 1),
+        j = Math.floor(i);
+      return u[j] + (i - j) * (u[Math.ceil(i)] - u[j]);
+    };
+    const dot = (c, t) =>
+      '<span><i class="sw" style="background:' + c + '"></i>' + t + "</span>";
+    const legend = () =>
+      '<div class="legend">' +
+      Object.values(phases)
+        .map(([t, c]) => dot(c, t))
+        .join("") +
+      "</div>";
+    const title = (x, y, set) =>
+      lex()
+        ? "목록 " + n(y, 0) + " · " + labels[x]
+        : n(y, 0) +
+          " · " +
+          hub(y) +
+          " · " +
+          labels[x] +
+          " · " +
+          (set === "b4on" ? "ON" : "OFF");
+    const safe = (t) =>
+      String(t).replace(
+        /[&<>"']/g,
+        (c) =>
+          ({
+            "&": "&amp;",
+            "<": "&lt;",
+            ">": "&gt;",
+            '"': "&quot;",
+            "'": "&#39;",
+          })[c],
+      );
+
+    const hub = (d) =>
+      d === 1000 ? "개인 계좌 경유" : "거래소·PG 정산 계좌 경유";
+    const isOn = (r) => r?.series === "b4on" || r?.series === "flowon";
+    const thinkingTotal = (r) =>
+      r.audit?.every((t) => Number.isFinite(t.thinking))
+        ? r.audit.reduce((v, t) => v + t.thinking, 0)
+        : null;
+    const route = (r) =>
+      r.audit?.map((t) => t.functions.join("+") || t.finish || "—").join(" → ");
+    const expectedRoute = "page → trace_payments → finish";
+    let sweep = null,
+      xView = "home",
+      xDegree = 100000,
+      xN = 1,
+      xStart = "sync",
+      xRoute = "pinned",
+      xVariant = "base",
+      xKind = "C",
+      xSet = "varied",
+      xRound = 1;
+    const xModes = {
+      home: "기본 지도",
+      load: "동시성 비교",
+      workers: "워커 배정",
+      query: "쿼리 형태",
+      curve: "차수 곡선",
+    };
+    const xQueries = { base: "기준", window: "시간 창", saved: "사전 집계" },
+      xRoutes = {
+        pinned: "pinned",
+        per_request: "per_request",
+        sticky: "sticky",
+      };
+    const xPalette = ["#345bb8", "#078875", "#ad5421"];
+    const xLabel = (id, label, opts, v) =>
+      "<label>" +
+      label +
+      '<select data-xpick="' +
+      id +
+      '">' +
+      opts
+        .map(
+          ([k, s]) =>
+            '<option value="' +
+            k +
+            '" ' +
+            (String(v) === String(k) ? "selected" : "") +
+            ">" +
+            s +
+            "</option>",
+        )
+        .join("") +
+      "</select></label>";
+    const xVals = (vs) => vs.map((k) => [k, n(k, 0)]);
+    function xBar() {
+      if (!sweep || lex()) return "";
+      const load = xView === "load",
+        worker = xView === "workers",
+        query = xView === "query",
+        home = xView === "home";
+      const degree = query
+        ? xKind === "D"
+          ? [10000, 100000]
+          : [1000, 10000, 100000]
+        : [1000, 100000];
+      let controls =
+        xLabel(
+          "n",
+          "동시성",
+          [
+            [1, "1명"],
+            [4, "4명"],
+            [8, "8명"],
+          ],
+          xN,
+        ) +
+        xLabel(
+          "start",
+          "시작 방식",
+          [
+            ["sync", "동시 출발"],
+            ["stagger", "500ms 간격"],
+          ],
+          xStart,
+        ) +
+        xLabel(
+          "route",
+          "워커 배정 · routing",
+          Object.entries(xRoutes),
+          xRoute,
+        ) +
+        xLabel("variant", "쿼리 형태", Object.entries(xQueries), xVariant);
+      if (load || worker || query || (mode === 1 && xView !== "home"))
+        controls += xLabel("degree", "차수", xVals(degree), xDegree);
+      if (query)
+        controls += xLabel(
+          "kind",
+          "결과",
+          [
+            ["C", "C 요약"],
+            ["D", "D 상세"],
+          ],
+          xKind,
+        );
+      if (worker)
+        controls += xLabel(
+          "set",
+          "경로 상세",
+          [
+            ["same", "동일 질문 조건"],
+            ["varied", "질문 다양화 조건"],
+          ],
+          xSet,
+        );
+      if (load || worker || query || (mode === 1 && xView !== "home"))
+        controls += xLabel(
+          "round",
+          "실행",
+          [
+            [1, "1라운드"],
+            [2, "2라운드"],
+            [3, "3라운드"],
+          ],
+          xRound,
+        );
+      return (
+        '<section class="panel xbar"><div class="xnav">' +
+        Object.entries(xModes)
+          .map(
+            ([k, t]) =>
+              '<button data-xview="' +
+              k +
+              '" class="' +
+              (xView === k ? "on" : "") +
+              '" aria-pressed="' +
+              (xView === k) +
+              '">' +
+              t +
+              "</button>",
+          )
+          .join("") +
+        '<span class="muted">' +
+        (home
+          ? "추가 실험을 고르면 측정한 조합으로 전환됩니다."
+          : "Thinking OFF　·　DB warm　·　KV 1 GiB / 워커") +
+        '</span></div><div class="xfilters">' +
+        controls +
+        "</div></section>"
+      );
+    }
+    function xChange(key, value) {
+      let next = xView;
+      if (key === "view") {
+        next = value;
+        if (value === "load" && xN === 1) xN = 8;
+      }
+      if (key === "n") {
+        xN = +value;
+        next = xN === 1 ? "home" : "load";
+      }
+      if (key === "route") {
+        xRoute = value;
+        next =
+          value === "pinned"
+            ? xN === 1
+              ? "home"
+              : xView === "workers"
+                ? "workers"
+                : "load"
+            : "workers";
+      }
+      if (key === "variant") {
+        xVariant = value;
+        next = value === "base" && xView !== "query" ? "home" : "query";
+      }
+      if (key === "start") {
+        xStart = value;
+        next = "load";
+      }
+      if (key === "degree") xDegree = +value;
+      if (key === "kind") {
+        xKind = value;
+        if (value === "D") xDegree = 100000;
+      }
+      if (key === "set") xSet = value;
+      if (key === "round") xRound = +value;
+      if (next === "home") {
+        xN = 1;
+        xStart = "sync";
+        xVariant = "base";
+        xRoute = "pinned";
+        xKind = "C";
+      }
+      if (next === "load") {
+        xN = xN === 1 ? 4 : xN;
+        xRoute = "pinned";
+        xVariant = "base";
+        xKind = "C";
+      }
+      if (next === "workers") {
+        xN = 4;
+        xStart = "stagger";
+        xVariant = "base";
+        xKind = "C";
+      }
+      if (next === "query" || next === "curve") {
+        xN = 1;
+        xStart = "sync";
+        xRoute = "pinned";
+        if (next === "curve") {
+          xKind = "C";
+          xVariant = "base";
+        }
+      }
+      if (next !== "query" && xDegree === 10000) xDegree = 100000;
+      if (xKind === "D" && xDegree === 10000) {
+        if (key === "variant" && xVariant !== "base") xDegree = 100000;
+        else xVariant = "base";
+      }
+      if (xView !== next) xRound = 1;
+      xView = next;
+      series = "b4";
+      mode = key !== "view" && mode === 1 && next !== "home" ? 1 : 0;
+      showFlow = false;
+      pick = 0;
+      render();
+      scrollTo(0, 0);
+    }
+    const xGroup = (opts = {}) => {
+      const {
+        d = xDegree,
+        c = xN,
+        m = xStart,
+        r = xRoute,
+        k = xKind,
+        v = xVariant,
+        varied = xView === "workers" && xSet === "varied",
+      } = opts;
+      const all = sweep.rounds.filter(
+        (z) =>
+          (z.phase === "V") === varied &&
+          z.d === d &&
+          z.concurrency === c &&
+          z.start_mode === m &&
+          z.routing === r &&
+          z.k === k &&
+          z.query_variant === v,
+      );
+      if (!all.length) return null;
+      const trial = all.find((z) => z.rep === xRound);
+      const stat = sweep.cells[trial.cell];
+      return { all, stat, trial };
+    };
+    const xHead = (h, caption) =>
+      "<h1>" + h + '</h1><p class="lead">' + caption + "</p>";
+    const xStat = (k, s) =>
+      "<div><small>" + k + "</small><b>" + s + "</b></div>";
+    const xTbl = (hs, rs) => '<div class="xtable">' + table(hs, rs) + "</div>";
+    const xCount = (s) =>
+      '<span class="' +
+      (s.failed ? "xwarn" : "muted xsmall") +
+      '">완료 ' +
+      s.ok +
+      "/" +
+      s.n +
+      " · 실패 " +
+      s.failed +
+      " (DB " +
+      s.db_fail +
+      ")</span>";
+    const xDeep = (label, val, open = false) =>
+      "<details " +
+      (open ? "open" : "") +
+      "><summary>" +
+      label +
+      "</summary>" +
+      val +
+      "</details>";
+    function xTranscript(agent) {
+      const names = {
+        user: "요청",
+        model: "모델 출력",
+        harness: "하네스가 만든 Cypher와 인자",
+        tool: "도구 결과",
+      };
+      return xDeep(
+        "에이전트 " + (agent.index + 1) + " · 대화 내용과 Cypher",
+        agent.messages
+          .map(
+            (m) =>
+              '<b class="xsmall">' +
+              names[m.role] +
+              "</b> <small>" +
+              (m.content_tokens == null
+                ? ""
+                : n(m.content_tokens, 0) + " 토큰") +
+              "</small><pre>" +
+              safe(
+                typeof m.content === "string"
+                  ? m.content
+                  : JSON.stringify(
+                      m.role === "model" ? m.content.tool_calls : m.content,
+                      null,
+                      2,
+                    ),
+              ) +
+              "</pre>",
+          )
+          .join(""),
+      );
+    }
+    function xLedger(g) {
+      const trial = g.trial;
+      return (
+        xDeep(
+          "라운드별 대화 시간과 실패 기록",
+          xTbl(
+            ["회", "번호", "E2E (ms)", "조회 (ms)", "상태"],
+            g.all.flatMap((r) =>
+              r.agents.map((a) => [
+                r.rep,
+                a.index + 1,
+                n(a.ms?.e2e),
+                n(a.ms?.paths),
+                a.error
+                  ? '<span class="xwarn">' +
+                    safe(a.error.stage) +
+                    " · " +
+                    safe(a.error.kind) +
+                    "</span>"
+                  : a.spans.some(
+                        (s) =>
+                          s.span_type === "bolt_rtt" && s.t_end_ns === null,
+                      )
+                    ? '<span title="서버 시간의 1ms 정밀도 때문에 통신 차감값을 알 수 없습니다">완료 · Bolt 미상</span>'
+                    : "완료",
+              ]),
+            ),
+          ) +
+            g.all
+              .flatMap((r) =>
+                r.agents
+                  .filter((a) => a.error)
+                  .map(
+                    (a) =>
+                      '<p class="xwarn">' +
+                      r.rep +
+                      "회 · " +
+                      (a.index + 1) +
+                      "번　" +
+                      safe(a.error.message) +
+                      "</p>",
+                  ),
+              )
+              .join(""),
+        ) +
+        xDeep(
+          "선택 라운드의 요청과 결과",
+          trial.agents.map(xTranscript).join(""),
+        )
+      );
+    }
+    const xRect = (x, y, w, h, col, text) =>
+      '<rect x="' +
+      x +
+      '" y="' +
+      y +
+      '" width="' +
+      Math.max(0, w) +
+      '" height="' +
+      h +
+      '" rx="1.5" fill="' +
+      col +
+      '" ' +
+      (text ? 'data-info="' + safe(text) + '"' : "") +
+      "/>";
+    const xText = (x, y, t, anchor = "start", size = 11) =>
+      '<text x="' +
+      x +
+      '" y="' +
+      y +
+      '" font-size="' +
+      size +
+      '" text-anchor="' +
+      anchor +
+      '" fill="#475d7c">' +
+      safe(t) +
+      "</text>";
+    function xTimeline(tr, limit, W = 528, rows = true) {
+      const h = rows ? tr.concurrency * 24 : 0,
+        H = h + 110,
+        L = 62,
+        R = W - 20,
+        xx = (ms) => L + ((R - L) * ms) / limit;
+      let svg =
+        '<svg viewBox="0 0 ' +
+        W +
+        " " +
+        H +
+        '" role="img" aria-label="라운드 시작부터 각 대화의 단계와 GPU 세 장의 활동">' +
+        xText(0, 16, "시간 (ms)");
+      for (let i = 0; i <= 4; i++) {
+        let x = xx((limit * i) / 4);
+        svg +=
+          xText(x, 16, n((limit * i) / 4, 0), "middle", 10) +
+          '<path d="M' +
+          x +
+          " 21V" +
+          (H - 4) +
+          '" stroke="#d8e1ed" stroke-dasharray="3 3"/>';
+      }
+      if (rows)
+        tr.agents.forEach((a, i) => {
+          let y = 26 + i * 24;
+          svg += xText(0, y + 11, "대화 " + (i + 1));
+          if (a.error) {
+            svg += xText(L + 4, y + 11, "계측 실패 · " + a.error.kind);
+            return;
+          }
+          let legend = {
+            queue_wait: "엔진 대기",
+            decode: "생성",
+            prefill: "입력 처리",
+            neo4j_query: "그래프 조회",
+            tool_call: "도구 처리",
+          };
+          for (let kind of [
+            "queue_wait",
+            "prefill",
+            "decode",
+            "tool_call",
+            "neo4j_query",
+          ]) {
+            for (let s of a.spans.filter((s) => s.span_type === kind)) {
+              let p = s.t_start_ns / 1e6,
+                t = s.t_end_ns / 1e6;
+              let rank = JSON.parse(s.attrs).dp_rank;
+              svg += xRect(
+                xx(p),
+                y,
+                Math.max(0.4, xx(t) - xx(p)),
+                14,
+                color[kind],
+                s.turn +
+                  "턴 · " +
+                  legend[kind] +
+                  "　" +
+                  ms(t - p) +
+                  (rank == null ? "" : " · rank " + rank),
+              );
+            }
+          }
+        });
+      for (let gpu = 0; gpu < 3; gpu++) {
+        let y = h + 37 + gpu * 21,
+          vs = tr.gpu.filter((s) => s.gpu_id === gpu);
+        svg += xText(0, y + 10, "GPU " + gpu);
+        for (let j = 1; j < vs.length; j++) {
+          let l = Math.max(0, vs[j - 1].ts_ns / 1e6),
+            r = Math.min(tr.wall, vs[j].ts_ns / 1e6),
+            u = vs[j].sm_active ?? vs[j].gpm_sm_util;
+          if (r <= l || u == null) continue;
+          svg += xRect(
+            xx(l),
+            y,
+            xx(r) - xx(l),
+            13,
+            u <= 0.05 ? "#ffdfaa" : "rgba(34,86,166," + (0.16 + 0.84 * u) + ")",
+            "GPU " +
+              gpu +
+              " · " +
+              ms(l) +
+              " ~ " +
+              ms(r) +
+              " · 활성도 " +
+              pct(u),
+          );
+        }
+      }
+      return svg + "</svg>";
+    }
+    function xTimingNote(t) {
+      if (t.start_mode === "stagger")
+        return '<div class="xtext">라운드 시간은 출발 간격(500ms × (N−1))이 포함된 값입니다.</div>';
+      if (t.concurrency === 8)
+        return '<div class="xtext">2턴 조회는 드라이버 연결 풀 4개 조건. 연결 대기가 포함됐을 수 있음</div>';
+      return "";
+    }
+    function xLoad() {
+      let gs = ["sync", "stagger"].map((m) => xGroup({ m })),
+        base = sweep.old[xDegree],
+        max = Math.ceil(Math.max(...gs.map((g) => g.trial.wall)) / 400) * 400;
+      let html =
+        xHead(
+          "동시에 출발하면 GPU가 덜 기다릴까요?",
+          "워커 배정은 pinned입니다. 모든 요청을 rank 0으로 보냈습니다. 대화 " +
+            xN +
+            "개가 같은 질문을 던지고 C 요약을 받습니다. 두 그림의 시간축은 같습니다.",
+        ) +
+        '<div class="xlegend">' +
+        dot(color.prefill, "입력 처리") +
+        dot(color.decode, "생성") +
+        dot(color.tool_call, "도구") +
+        dot(color.neo4j_query, "그래프 조회") +
+        dot("#ffdfaa", "SM 활동 5% 이하") +
+        dot("#486fa9", "GPU 활동 · 진할수록 높음") +
+        "</div>";
+      html +=
+        '<div class="xpanes">' +
+        gs
+          .map((g) => {
+            let t = g.trial,
+              s = g.stat;
+            return (
+              '<section class="panel ' +
+              (t.start_mode === xStart ? "xsel" : "") +
+              '"><div class="xrow"><h2>' +
+              (t.start_mode === "sync"
+                ? "동시 출발 · sync"
+                : "500ms 간격 · stagger") +
+              "</h2>" +
+              xCount(s) +
+              '</div><div class="xtrade">' +
+              xStat(xRound + "회 · 라운드 시간", ms(t.wall)) +
+              xStat("세 GPU 동시 저활동", ms(t.low)) +
+              xStat("라운드 중 비중", pct(t.share)) +
+              "</div>" +
+              xTimeline(t, max) +
+              xTimingNote(t) +
+              '<p class="xstrip">선택한 라운드에서 ' +
+              t.agents.filter((a) => !a.error).length +
+              "개 대화가 유효합니다. 막대에 마우스를 올리면 단계별 시간이 표시됩니다.</p>" +
+              xLedger(g) +
+              "</section>"
+            );
+          })
+          .join("") +
+        "</div>";
+      const lines = gs.map((g) => [
+        g.trial.start_mode,
+        xCount(g.stat),
+        ms(g.stat.e2e),
+        ms(g.stat.fetch),
+        ms(g.stat.round),
+        ms(g.stat.low),
+        pct(g.stat.share),
+      ]);
+      return (
+        html +
+        '<section class="panel"><h2>세 라운드의 중앙값</h2><p class="lead">대화별 시간은 계측을 통과한 건만 집계합니다. 라운드는 첫 출발부터 마지막 대화가 끝날 때까지로, 출발 간격과 실패한 시도를 포함합니다.</p>' +
+        xTbl(
+          [
+            "시작 방식",
+            "완료 / 시도",
+            "대화 E2E",
+            "2턴 조회",
+            "라운드 전체",
+            "동시 저활동",
+            "저활동 비중",
+          ],
+          [
+            [
+              "기존 1명",
+              "3/3",
+              ms(base.e2e),
+              ms(base.fetch),
+              ms(base.e2e),
+              ms(base.low),
+              pct(base.share),
+            ],
+            ...lines,
+          ],
+        ) +
+        (xDegree === 100000 && xN === 8
+          ? xDeep(
+              "조회가 4초를 넘었는데 왜 타임아웃이 없을까요?",
+              "<p>동시 출발 24건 중 3건에서 드라이버 시간이 4초를 넘었습니다. 가장 긴 호출은 4,625.80ms였고 이때 Neo4j가 보고한 시간은 2,692ms였습니다. 쿼리 제한은 4초이고 드라이버 연결 풀은 4개입니다. 전체 호출 시간에는 연결을 기다리거나 결과를 받는 시간도 들어갑니다. 연결 대기만 따로 측정하지는 않았습니다.</p>",
+            )
+          : "") +
+        (xDegree === 100000
+          ? '<div class="xtext">간격을 두면 한 대화가 조회를 기다리는 동안 다른 대화가 GPU를 사용합니다. 세 GPU의 동시 저활동 시간은 줄지만, 마지막 대화가 늦게 출발해 라운드가 더 길어집니다.</div>'
+          : '<div class="xtext">이 차수에서 세 GPU가 동시에 5% 이하로 관측된 시간은 두 방식 모두 0ms입니다. 100ms보다 짧은 공백은 구분하기 어렵습니다.</div>') +
+        "</section>"
+      );
+    }
+    const xQuestion = (varied) =>
+      varied ? "질문 다양화 조건" : "동일 질문 조건";
+    const xDelta = (value, digits = 2) =>
+      (value > 0 ? "+" : value < 0 ? "−" : "") + n(Math.abs(value), digits);
+    function xRoutingSummary(varied) {
+      const groups = Object.keys(xRoutes).map((r) => xGroup({ r, varied }));
+      const [pinned, cycle, sticky] = groups.map((g) => g.stat);
+      const paths = groups[1].all
+        .flatMap((t) => t.agents)
+        .filter((a) => !a.error && a.ranks[1] !== a.ranks[2]);
+      const reuse = paths.map((a) => a.turns[2].cached);
+      const desc = varied
+        ? "1~4번에서 각각 출발해 서로 다른 거래를 추적했습니다. 네 입력이 처음부터 일치한 길이는 매 턴 " +
+          n(groups[0].trial.common_prefix_tokens[0], 0) +
+          "토큰입니다."
+        : "네 명이 모두 1번 계좌에서 거래 100002를 추적했습니다. 다른 대화가 동일한 입력을 이미 처리했을 수 있습니다.";
+      return (
+        '<section class="panel xcompare" data-condition="' +
+        (varied ? "varied" : "same") +
+        '"><div class="xrow"><h2>' +
+        xQuestion(varied) +
+        "</h2><small>배정마다 " +
+        pinned.n +
+        "대화</small></div><p>" +
+        desc +
+        "</p>" +
+        xTbl(
+          ["배정", "1턴", "2턴", "3턴", "재사용 합", "Prefill 합", "E2E"],
+          groups.map(({ trial: t, stat: s }, i) => [
+            '<span style="color:' + xPalette[i] + '">' + t.routing + "</span>",
+            ...s.turns.map(
+              (turn, j) =>
+                '<span class="xmini" data-info="' +
+                (j + 1) +
+                "턴 · 미캐시 " +
+                n(turn.new, 0) +
+                "토큰 · Prefill " +
+                ms(turn.prefill) +
+                '">' +
+                n(turn.cached, 0) +
+                '<i><b style="width:' +
+                (100 * turn.cached) / 640 +
+                "%;background:" +
+                xPalette[i] +
+                '"></b></i></span>',
+            ),
+            n(s.cached, 0),
+            n(s.prefill),
+            n(s.e2e),
+          ]),
+        ) +
+        '<p class="xfoot"><strong>sticky − per_request</strong>　' +
+        xDelta(sticky.cached - cycle.cached, 0) +
+        "토큰　·　Prefill " +
+        xDelta(sticky.prefill - cycle.prefill) +
+        "ms　·　E2E " +
+        xDelta(sticky.e2e - cycle.e2e) +
+        "ms</p>" +
+        '<p class="xsmall">per_request에서 2→3턴에 워커가 바뀐 ' +
+        paths.length +
+        "건 중 " +
+        reuse.filter((k) => k === 640).length +
+        "건이 3턴에 640토큰을 재사용했습니다.</p>" +
+        xDeep(
+          "턴별 미캐시 입력과 Prefill",
+          xTbl(
+            [
+              "배정",
+              "완료/시도",
+              "미캐시 토큰 ① / ② / ③",
+              "Prefill (ms) ① / ② / ③",
+            ],
+            groups.map(({ trial: t, stat: s }) => [
+              t.routing,
+              s.ok + "/" + s.n,
+              s.turns.map((z) => n(z.new, 0)).join(" / "),
+              s.turns.map((z) => n(z.prefill)).join(" / "),
+            ]),
+          ),
+        ) +
+        "</section>"
+      );
+    }
+    function xWorkers() {
+      const gs = Object.keys(xRoutes).map((r) => xGroup({ r }));
+      let out = xHead(
+        "다른 계좌를 추적해도 이전 턴을 재사용할 수 있을까요?",
+        "4명 · 500ms 간격 · C 요약. 막대는 턴별로 재사용한 토큰의 중앙값입니다. 합계는 대화별로 더한 뒤 중앙값을 냈습니다. 시간 단위는 ms입니다.",
+      );
+      out +=
+        '<div class="xpanes">' +
+        xRoutingSummary(false) +
+        xRoutingSummary(true) +
+        "</div>" +
+        '<div class="xtext"><strong>기존 판정　보류 — 동일 질문 간 prefix 공유로 배정 효과가 가려짐</strong><br>질문 다양화 조건에서는 사용자 문장 첫 토큰부터 출발 계좌가 다릅니다. ' +
+        (xDegree === 100000
+          ? "sticky의 입력 처리 시간은 줄었지만 약 1.8초가 걸린 그래프 조회를 포함하면 대화 전체는 빨라지지 않았습니다."
+          : "sticky에서 세 턴의 입력 처리와 대화 전체 시간이 모두 줄었습니다.") +
+        "</div>" +
+        '<div class="xsummary">' +
+        xQuestion(xSet === "varied") +
+        "　·　" +
+        xRound +
+        "라운드의 워커 경로</div><small>상단의 경로 상세 선택기로 질문 조건을 바꿀 수 있습니다. 각 칸에서 호출과 쿼리를 펼쳐 보세요.</small>";
+      out +=
+        '<div class="xpanes three">' +
+        gs
+          .map(({ trial: t, stat: s, all }, i) => {
+            let g = { trial: t, stat: s, all };
+            return (
+              '<section class="panel ' +
+              (xRoute === t.routing ? "xsel" : "") +
+              '"><div class="xrow"><h2 style="color:' +
+              xPalette[i] +
+              '">' +
+              t.routing +
+              '</h2><span class="tag">' +
+              xRound +
+              '라운드</span></div><p style="margin:6px 0 12px">' +
+              [
+                "모든 요청을 0번에 배정",
+                "도착한 요청 순서로 0 → 1 → 2 순환",
+                "대화 ID로 지정한 워커에 계속 배정",
+              ][i] +
+              "</p><small>대화별 워커 순서　1턴 → 2턴 → 3턴</small>" +
+              t.agents
+                .map(
+                  (a) =>
+                    '<div class="xroute">대화 ' +
+                    (a.index + 1) +
+                    "　" +
+                    a.ranks
+                      .map(
+                        (r, j) =>
+                          '<span class="xr r' +
+                          r +
+                          '" data-info="' +
+                          (j + 1) +
+                          "턴 · rank " +
+                          r +
+                          " · 재사용 " +
+                          n(a.turns?.[j].cached, 0) +
+                          '토큰">R' +
+                          r +
+                          "</span>",
+                      )
+                      .join(" → ") +
+                    "<small>" +
+                    (a.error
+                      ? '<span class="xwarn">계측 실패</span>'
+                      : ms(a.ms.e2e)) +
+                    "</small></div>",
+                )
+                .join("") +
+              '<div class="xstrip"><strong>세 라운드의 워커별 배치</strong></div>' +
+              xTbl(
+                ["워커", "요청", "토큰/스텝", "출력/스텝"],
+                s.batch.map((b, j) => [
+                  "R" + j,
+                  b.requests,
+                  n(b.tokens),
+                  n(b.outputs),
+                ]),
+              ) +
+              xLedger(g) +
+              "</section>"
+            );
+          })
+          .join("") +
+        '</div><p class="xtext">워커별 배치는 엔진 스텝당 평균 처리 토큰 수입니다. 마지막 열은 스텝당 생성 토큰 수입니다. 스텝별 동시 시퀀스 수는 수집되지 않았습니다.</p>';
+      return out;
+    }
+    const xSaved =
+      "추적할 거래를 미리 알 때의 하한선 (결과 캐시에 가까움). 선행 비용 1,664ms, 데이터 갱신 시 재계산 필요";
+    function xWindowCompare() {
+      const left = xGroup({ v: "window" }),
+        right = xGroup({ v: "fallback" });
+      const checks = sweep.followup.checks.filter(
+        (c) => c.width === 512 && c.k === xKind && c.d === xDegree,
+      );
+      return (
+        '<section class="panel xcompare" data-windows><div class="xrow"><h2>시간 창 안에 1,024개가 모이지 않으면?</h2><small>차수 100,000 · ' +
+        labels[xKind] +
+        " · 각 3회 중앙값</small></div>" +
+        "<p>후보가 부족할 때만 시작점은 그대로 두고 창의 폭을 두 배로 늘립니다. 같은 도구 호출 안에서 다시 조회하고 마지막 결과만 모델에 보냅니다.</p>" +
+        '<div class="xpanes">' +
+        [left, right]
+          .map((g, i) => {
+            const a = g.stat;
+            const reads = g.all.map(
+              (t) =>
+                t.agents[0].spans.filter(
+                  (s) => s.turn === 2 && s.span_type === "neo4j_query",
+                ).length,
+            );
+            return (
+              '<div><div class="xrow"><h3>' +
+              (i ? "부족하면 두 배로 확장" : "기존 고정 창") +
+              "</h3>" +
+              xCount(a) +
+              "</div>" +
+              xTbl(
+                ["2턴 조회", "도구 대기", "E2E", "조회 횟수 ① / ② / ③"],
+                [[ms(a.fetch), ms(a.wait), ms(a.e2e), reads.join(" / ")]],
+              ) +
+              xDeep("라운드별 시간과 실행 내용", xLedger(g)) +
+              "</div>"
+            );
+          })
+          .join("") +
+        "</div>" +
+        '<div class="xtext"><strong>본 측정</strong>　처음 2,048ms 안에 이미 1,024개가 모여 추가 조회는 0회였습니다. 두 실행의 시간 차이만으로 확장 비용을 알 수 없습니다.<br><strong>별도 DB 검사</strong>　512 → 1,024 → 2,048ms로 넓히자 후보가 ' +
+        checks[0].counts.map((v) => n(v, 0)).join(" → ") +
+        "개로 늘었습니다. 세 차수 모두 요약과 상세 순서가 기준과 일치했습니다.</div></section>"
+      );
+    }
+    function xQuery() {
+      const vs = Object.keys(xQueries),
+        gs = vs.map((v) => xGroup({ v })),
+        top = gs[0].stat,
+        max = Math.max(...gs.filter(Boolean).map((g) => g.trial.wall));
+      const hint =
+        xDegree === 10000 && xKind === "D"
+          ? "차수 10,000의 D는 기준만 측정했습니다."
+          : "세 쿼리가 같은 순서의 경로 1,024개와 같은 요약을 반환하는지 별도로 확인했습니다.";
+      let out = xHead(
+        "같은 경로를 찾는 세 가지 조회",
+        "동시 1명 · pinned · " + labels[xKind] + "　" + hint,
+      );
+      if (xDegree === 100000) out += xWindowCompare();
+      out +=
+        '<div class="xlegend">' +
+        dot(color.prefill, "입력 처리") +
+        dot(color.decode, "생성") +
+        dot(color.neo4j_query, "그래프 조회") +
+        dot("#ffdfaa", "GPU 한 장의 저활동") +
+        dot("#f3ad5c", "조회 중 세 장 동시 저활동") +
+        "</div>";
+      out +=
+        '<div class="xpanes three">' +
+        gs
+          .map((g, i) => {
+            const v = vs[i];
+            if (!g)
+              return (
+                '<section class="panel"><h2>' +
+                xQueries[v] +
+                '</h2><p class="lead">미측정</p></section>'
+              );
+            const { trial: t, stat: s } = g,
+              agent = t.agents[0],
+              prof = sweep.profiles.find(
+                (p) => p.d === xDegree && p.k === xKind && p.variant === v,
+              ),
+              gain = 100 * (1 - s.fetch / top.fetch);
+            const name = [
+              "모든 후보에서 상위 1,024개를 고릅니다.",
+              "첫 2,048ms 안의 후보로 범위를 좁힙니다.",
+              xDegree === 100000
+                ? xSaved
+                : "추적할 거래를 미리 알 때의 하한선 (결과 캐시에 가까움). 데이터 갱신 시 재계산 필요",
+            ][i];
+            const budget = sweep.cost.degrees[xDegree];
+            return (
+              '<section class="panel ' +
+              (v === xVariant ? "xsel" : "") +
+              '"><div class="xrow"><h2 style="color:' +
+              xPalette[i] +
+              '">' +
+              xQueries[v] +
+              "</h2>" +
+              xCount(s) +
+              '</div><p style="margin:7px 0 13px">' +
+              name +
+              '</p><div class="xrow"><div class="xnum">' +
+              ms(s.fetch) +
+              '</div><span class="tag">' +
+              (i ? "조회 " + n(gain, 1) + "% 단축" : "2턴 조회 중앙값") +
+              "</span></div>" +
+              xTbl(
+                ["항목", "측정값"],
+                [
+                  ["PROFILE · DB Hits", n(prof.hits, 0)],
+                  ["도구 대기", ms(s.wait)],
+                  ["3턴 Prefill", ms(s.third)],
+                  ["대화 E2E", ms(s.e2e)],
+                  [
+                    "사전 계산",
+                    v === "saved" ? ms(budget.total_ms) : "해당 없음",
+                  ],
+                  [
+                    "조회 중 동시 저활동",
+                    s.window_n ? ms(s.shade) : "판정 불가",
+                  ],
+                ],
+              ) +
+              '<div class="xstrip"><strong>' +
+              xRound +
+              "라운드 · 대화와 GPU</strong><small>　공통 축</small></div>" +
+              xTimeline(t, Math.ceil(max / 400) * 400, 354) +
+              (agent.error
+                ? '<p class="xwarn">계측 실패 · ' +
+                  safe(agent.error.message) +
+                  "</p>"
+                : xShade(agent)) +
+              xDeep(
+                "실행한 Cypher",
+                '<pre class="xsql">' + safe(sweep.sql[v][xKind]) + "</pre>",
+                true,
+              ) +
+              xDeep(
+                "PROFILE 연산자와 DB Hits",
+                xTbl(
+                  ["연산자", "건수", "DB Hits"],
+                  (prof.operators || []).map((p) => [
+                    safe(p.operator),
+                    n(p.rows, 0),
+                    n(p.hits, 0),
+                  ]),
+                ),
+              ) +
+              xLedger(g) +
+              "</section>"
+            );
+          })
+          .join("") +
+        "</div>";
+      return (
+        out +
+        '<div class="xtext">도구 대기는 2턴 생성 종료부터 3턴 입력 처리 시작까지입니다. 음영은 세 GPU의 100ms 관측 창이 모두 조회 안에 있을 때만 표시합니다. 사전 계산은 한 번의 읽기와 저장을 합친 값이며, 세 차수가 공유한 제약 생성 ' +
+        ms(sweep.cost.shared_ddl_ms) +
+        "는 별도입니다.</div>"
+      );
+    }
+    function xShade(a) {
+      let s = a.spans.find(
+          (z) => z.turn === 2 && z.span_type === "neo4j_query",
+        ),
+        w = s.t_end_ns - s.t_start_ns,
+        act = a.activity;
+      return (
+        '<p class="xsmall">2턴 조회 확대 · ' +
+        ms(a.ms.paths) +
+        '</p><svg viewBox="0 0 320 12">' +
+        xRect(0, 0, 320, 10, "#ccebe5") +
+        act.shade
+          .map(([l, r]) =>
+            xRect(
+              ((l - s.t_start_ns) / w) * 320,
+              0,
+              ((r - l) / w) * 320,
+              10,
+              "#f3ad5c",
+              ms((r - l) / 1e6),
+            ),
+          )
+          .join("") +
+        '</svg><p class="xsmall">' +
+        (act.low_ms == null
+          ? "완전한 관측 창이 없어 판정 불가"
+          : "동시 저활동 " + ms(act.low_ms) + " / 관측 " + ms(act.valid_ms)) +
+        "</p>"
+      );
+    }
+    function xCurve() {
+      const ds = [1000, 10000, 100000],
+        vs = Object.keys(xQueries);
+      const grid = vs.map((v) =>
+        ds.map((d) => {
+          let g = xGroup({ d, v, k: "C", c: 1, m: "sync", r: "pinned" }),
+            p = sweep.profiles.find(
+              (p) => p.variant === v && p.k === "C" && p.d === d,
+            );
+          return { ...g.stat, d, v, hits: p.hits };
+        }),
+      );
+      let out = xHead(
+        "송금 수가 10배 늘면 조회도 10배 느려질까요?",
+        "동시 1명 · pinned · C 요약. 가로와 세로 모두 로그 눈금입니다. 오른쪽으로 한 칸은 송금 수 10배, 위로 한 칸은 측정값 10배입니다.",
+      );
+      out +=
+        '<div class="xlegend">' +
+        vs.map((v, i) => dot(xPalette[i], xQueries[v])).join("") +
+        '</div><div class="xpanes">';
+      for (let [key, title, max, unit] of [
+        ["fetch", "2턴 조회 시간", 4, "ms"],
+        ["hits", "Neo4j DB Hits", 8, "회"],
+      ]) {
+        let X = (i) => 117 + i * 173,
+          Y = (v) => 273 - (Math.log10(v) * 242) / max;
+        let svg =
+          '<svg role="img" aria-label="' +
+          title +
+          ' 로그 축" viewBox="0 0 526 322">';
+        for (let j = 0; j <= max; j++) {
+          let y = Y(10 ** j);
+          svg +=
+            xText(70, y + 4, n(10 ** j, 0), "end", 11) +
+            '<path d="M78 ' +
+            y +
+            'H492" stroke="#dce5ef"/>';
+        }
+        ds.forEach((d, i) => {
+          svg +=
+            xText(X(i), 295, n(d, 0), "middle", 12) +
+            '<path d="M' +
+            X(i) +
+            ' 31 V273" stroke="#d5dfed" stroke-dasharray="3,3"/>';
+        });
+        svg += xText(276, 317, "999번 계좌의 송금 수 (건)", "middle", 12);
+        grid.forEach((line, j) => {
+          let col = xPalette[j];
+          svg +=
+            '<polyline stroke="' +
+            col +
+            '" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" fill="none" points="' +
+            line.map((v, i) => X(i) + "," + Y(v[key])).join(" ") +
+            '"/>';
+          line.forEach((v, i) => {
+            let val = n(v[key], key === "hits" ? 0 : 2),
+              x = X(i),
+              y = Y(v[key]);
+            svg +=
+              '<circle cx="' +
+              x +
+              '" cy="' +
+              y +
+              '" r="5" stroke="white" stroke-width="1.5" fill="' +
+              col +
+              '" data-info="' +
+              xQueries[v.v] +
+              " · " +
+              n(v.d, 0) +
+              "건 · " +
+              val +
+              unit +
+              '"/>';
+            svg +=
+              '<text x="' +
+              x +
+              '" y="' +
+              (y + (j === 2 ? 16 : -10)) +
+              '" fill="' +
+              col +
+              '" font-size="11.5" text-anchor="middle" font-weight="650">' +
+              val +
+              "</text>";
+          });
+        });
+        out +=
+          '<section class="panel"><div class="xrow"><h2>' +
+          title +
+          " (" +
+          unit +
+          ")</h2><small>" +
+          (key === "fetch" ? "성공한 대화의 중앙값" : "독립 PROFILE 각 1회") +
+          "</small></div>" +
+          svg +
+          "</svg></section>";
+      }
+      out +=
+        '</div><section class="panel"><h2>차수가 바뀔 때 늘어난 배수</h2>' +
+        xTbl(
+          [
+            "쿼리",
+            "1천 → 1만 · 조회",
+            "1만 → 10만 · 조회",
+            "1천 → 1만 · DB Hits",
+            "1만 → 10만 · DB Hits",
+            "성공 / 시도 · 차수순",
+          ],
+          grid.map((xs, i) => [
+            xQueries[vs[i]],
+            ...["fetch", "hits"].flatMap((k) =>
+              [1, 2].map((j) => n(xs[j][k] / xs[j - 1][k]) + "배"),
+            ),
+            xs.map((x) => x.ok + "/" + x.n).join("　"),
+          ]),
+        ) +
+        '<div class="xtext">기준 쿼리의 DB Hits는 두 구간에서 약 10배씩 늘었습니다. 시간 창은 범위 밖의 후속 경로를 덜 읽지만, 허브에서 출발하는 송금은 계속 확인합니다. 사전 집계는 저장 비용이 조회 시간에서 빠져 있습니다.</div><p>선은 측정한 세 점을 연결합니다. 표시한 세 차수 이외의 값과 다른 데이터 분포는 측정하지 않았습니다.</p></section>';
+      return out;
+    }
+    function xDetail() {
+      const g = xGroup();
+      if (!g) return "<p>측정한 조합을 선택하세요.</p>";
+      const t = g.trial;
+      return (
+        xHead(
+          "한 라운드의 대화와 GPU 활동",
+          (xView === "workers" ? xQuestion(xSet === "varied") + " · " : "") +
+            n(t.d, 0) +
+            "건 · " +
+            t.concurrency +
+            "명 · " +
+            t.start_mode +
+            " · " +
+            t.routing +
+            " · " +
+            xQueries[t.query_variant] +
+            " · " +
+            labels[t.k] +
+            " · " +
+            t.rep +
+            "라운드",
+        ) +
+        '<section class="panel"><div class="xrow">' +
+        legend() +
+        xCount(g.stat) +
+        '</div><div class="xtrade">' +
+        xStat("라운드 전체", ms(t.wall)) +
+        xStat("세 GPU 동시 저활동", ms(t.low)) +
+        xStat("저활동 비중", pct(t.share)) +
+        "</div>" +
+        xTimeline(t, Math.ceil(t.wall / 400) * 400, 1088) +
+        xTimingNote(t) +
+        "<p>아래 세 줄은 GPU별 SM 활동입니다. 연한 주황은 활동이 5% 이하인 관측 창입니다.</p>" +
+        xTbl(
+          [
+            "대화",
+            "출발 (ms)",
+            "워커 ① / ② / ③",
+            "재사용 토큰 ① / ② / ③",
+            "2턴 조회",
+            "3턴 Prefill",
+            "E2E",
+          ],
+          t.agents.map((a) => [
+            a.index + 1,
+            n(a.offset),
+            a.ranks.join(" / "),
+            a.turns?.map((t) => n(t.cached, 0)).join(" / ") ?? "실패",
+            ms(a.ms?.paths),
+            ms(a.ms?.third),
+            ms(a.ms?.e2e),
+          ]),
+        ) +
+        (t.query_variant === "saved" && t.d === 100000
+          ? "<p>" + xSaved + "</p>"
+          : "") +
+        xLedger(g) +
+        "</section>"
+      );
+    }
+    function xRender() {
+      const body =
+        mode === 1
+          ? xDetail()
+          : { load: xLoad, workers: xWorkers, query: xQuery, curve: xCurve }[
+              xView
+            ]();
+      return (
+        xBar() +
+        '<div class="xwrap">' +
+        body +
+        '<div class="tfoot">합성 금융 그래프　·　질문 틀 1개, 시드 1개　·　예열 제외　·　분포는 유효 대화 기준　·　실패 수는 전체 시도 기준<br>서버 시간이 드라이버 시간을 1ms 이내로 초과하면 대화는 포함하고 Bolt 차감값만 미상으로 둡니다.</div></div>'
+      );
+    }
+    document.addEventListener("change", (e) => {
+      if (e.target.dataset.xpick)
+        xChange(e.target.dataset.xpick, e.target.value);
+    });
+    function scenario() {
+      return (
+        '<section class="panel story"><div><h2>상황</h2>' +
+        "<p>금융사 이상거래 모니터링 담당자에게 신고가 들어왔습니다.</p>" +
+        "<blockquote>“1번 계좌에서 나간 돈이 998번 의심 계좌로 흘러간 것 같아요.”</blockquote>" +
+        "<p>담당자가 아는 건 출발 계좌와 의심 계좌뿐입니다. 어떤 송금을 따라가야 할지, 중간에 어느 계좌를 거쳤는지는 모릅니다.</p><p class='turns-note'>목록을 본 담당자가 “999번으로 보낸 이 거래부터 따라가 보자”고 정했다고 가정해 보세요. 실습에서는 에이전트에게 999번을 단서로 줍니다.</p></div>" +
+        '<div class="tablewrap"><h2>왜 한 번에 조회할 수 없나</h2>' +
+        table(
+          ["턴", "에이전트가 하는 일", "이전 결과가 필요한 이유"],
+          [
+            [
+              "1",
+              "1번 계좌의 송금 목록 조회",
+              "조사 기간에 1번 계좌에서 나간 송금 16건이 출발점입니다.",
+            ],
+            [
+              "2",
+              "거래를 고르고 이후 경로 추적",
+              "목록에서 999번에 입금된 거래 번호를 찾아야 그 시점 이후의 송금을 추적할 수 있습니다.",
+            ],
+            [
+              "3",
+              "998번 도달 여부 판정",
+              "조회 결과에서 도착 시각이 빠른 1,024개 경로 중 998번에 닿은 경로가 있는지 확인합니다.",
+            ],
+          ],
+        ) +
+        '<p class="turns-note">이 실습에서는 한 턴에 도구를 하나씩 호출합니다. 에이전트가 앞선 결과를 바탕으로 목록 확인 → 거래 선택 → 경로 추적을 이어가는 과정이 멀티턴입니다.</p></div>' +
+        '<div class="hubtext"><h2>왜 허브가 문제인가</h2>' +
+        "<p>거래소 입출금 계좌, PG사(결제대행사) 정산 계좌, 집금 계좌처럼 하루에 수만~수십만 건의 거래가 모이는 계좌를 허브라고 합니다. 여러 계좌를 거쳐 자금의 출처를 흐리는 자금세탁 수법인 레이어링(layering)을 조사할 때도 이런 허브를 만날 수 있습니다.</p>" +
+        "<p>이 실습에서 차수는 999번 계좌에서 나간 송금 수입니다. 각 수취 계좌가 다시 4번씩 송금하므로 같은 1,024개 경로를 고를 때도 후보가 5천 개에서 50만 개로 늘어납니다. 에이전트가 조회 결과를 기다리는 동안 GPU 활동도 줄어드는지 확인해 보세요.</p>" +
+        "<ul><li>차수 1,000 = 개인 계좌 경유</li><li>차수 100,000 = 거래소·PG 정산 계좌 경유</li></ul></div></section>"
+      );
+    }
+    function switcher(key, opts, current) {
+      return (
+        '<div class="switch">' +
+        opts
+          .map(
+            (txt, i) =>
+              "<button data-" +
+              key +
+              '="' +
+              i +
+              '" aria-pressed="' +
+              (current === i) +
+              '" class="' +
+              (current === i ? "on" : "") +
+              '">' +
+              txt +
+              "</button>",
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function thinkingSeq(g) {
+      return (
+        '<div class="thinkseq">' +
+        [...g.rows]
+          .sort((a, b) => a.block - b.block)
+          .map(
+            (r) =>
+              "<div><span>" +
+              r.block +
+              "회</span><span>" +
+              safe(r.audit.map((t) => n(t.thinking, 0)).join("　+　")) +
+              "</span><b>" +
+              n(thinkingTotal(r), 0) +
+              " 토큰</b></div>" +
+              (r.status !== "ok" || route(r) !== expectedRoute
+                ? "<p>경로 확인 · " +
+                  safe(route(r)) +
+                  " · " +
+                  safe(r.status) +
+                  "</p>"
+                : ""),
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function mapNotes(gs) {
+      const on = series === "b4on";
+      const a = gs.flatMap((g) => g.rows);
+      const same = on && a.every((r) => route(r) === expectedRoute);
+      return (
+        '<div class="panel full"><div class="line"><h2>' +
+        (on ? "추론을 다음 요청에도 넣었을까요?" : "어떤 차이를 비교할까요?") +
+        '</h2><button class="primary" data-mode="2">두 조합 비교하기 →</button></div><p class="routes">' +
+        (on
+          ? (same
+              ? "여섯 대화 모두 <code>page → trace_payments → finish</code>로 진행했습니다. "
+              : "도구 경로가 달랐던 대화를 각 셀에 표시했습니다. ") +
+            "이 하네스는 직전 함수 호출과 조회 결과를 보냈고 이전 추론 원문은 보내지 않았습니다. 그런데도 턴별 미캐시 입력은 506·114·48에서 530·139·74토큰으로 늘었습니다. 같은 대화를 토큰화할 때 Thinking 설정에 따라 요청 형식이 달라졌기 때문입니다."
+          : "같은 열에서 차수를 바꾸면 그래프를 조회하는 비용을, 같은 행에서 C와 D를 바꾸면 모델이 결과를 읽는 비용을 비교할 수 있습니다. 각 셀을 눌러 에이전트 흐름을 열어 보세요.") +
+        "</p></div>"
+      );
+    }
+
+    const warningOn =
+      "이 대화는 내용 확인용 예시 실행입니다. thinking 길이는 실행마다 달라지며, 측정값은 병목 지도의 6건을 기준으로 합니다.";
+    const harnessText = "Cypher는 모델이 아니라 하네스가 템플릿으로 생성";
+    const thinkingNote =
+      "모델이 출력한 추론 텍스트이며 내부 과정과 다를 수 있음";
+    const codeblock = (value) =>
+      "<pre><code>" +
+      safe(typeof value === "string" ? value : JSON.stringify(value, null, 2)) +
+      "</code></pre>";
+    const rawDetails = (title, v) =>
+      "<details><summary>" + title + "</summary>" + codeblock(v) + "</details>";
+    const msgTokens = (x) => n(x.content_tokens, 0) + " 토큰";
+    function toolResult(msg) {
+      const c = msg.content;
+      return typeof c === "string"
+        ? "<h3>다음 요청에 전달한 도구 결과 · " +
+            msgTokens(msg) +
+            "</h3>" +
+            codeblock(c)
+        : "<h3>상세 1,024건 중 앞 20건 · [거래 번호, 도착 계좌]</h3><small>전체 " +
+            n(c.full_bytes, 0) +
+            "바이트 · " +
+            msgTokens(msg) +
+            " · 원본 1,024건을 기준으로 센 값입니다.</small>" +
+            codeblock(JSON.stringify(c.preview));
+    }
+    function makeStages(r) {
+      const log = new Map(r.messages.map((m) => [m.span_id, m]));
+      const items = [];
+      let lastTool;
+      for (let i = 1; i <= 3; i++) {
+        const turn = r.turns[i - 1],
+          pieces = r.spans.filter((v) => v.turn === i),
+          get = (k) => pieces.find((v) => v.span_type === k);
+        const p = get("prefill"),
+          d = get("decode"),
+          tool = get("tool_call"),
+          db = get("neo4j_query");
+        const input = i === 1 ? log.get(p.span_id) : lastTool;
+        const model = log.get(d.span_id),
+          m = model.content;
+        const op = m.tool_calls[0].function.name;
+        function add(
+          label,
+          device,
+          target,
+          tokens,
+          html,
+          begin = target.t_start_ns,
+          end = target.t_end_ns,
+        ) {
+          items.push({
+            i,
+            op,
+            label,
+            device,
+            sid: target.span_id,
+            begin,
+            end,
+            tokens,
+            html,
+          });
+        }
+        const previous = r.audit[i - 1].previous_retained;
+        const intake =
+          "<small>전체 입력 " +
+          n(turn.prompt, 0) +
+          " · KV 재사용 " +
+          n(turn.cached, 0) +
+          " · 미캐시 " +
+          n(turn.new, 0) +
+          " 토큰. 도구 정의와 대화 형식도 입력에 포함됩니다.</small>" +
+          (i === 1
+            ? "<h3>사용자 요청 원문 · " +
+              msgTokens(input) +
+              "</h3>" +
+              codeblock(input.content)
+            : (isOn(r)
+                ? "<small>직전 추론 원문 포함 여부　" +
+                  (previous === false
+                    ? "미포함"
+                    : previous === true
+                      ? "포함"
+                      : "확인 불가") +
+                  "</small>"
+                : "") + toolResult(input));
+        add(
+          "입력 처리",
+          "GPU",
+          p,
+          "입력 " + n(turn.prompt, 0) + " · 미캐시 " + n(turn.new, 0) + " 토큰",
+          intake,
+        );
+        const thought = isOn(r) ? "<p>추론 토큰 수만 공개했습니다. 모델 출력은 함수와 인자만 표시합니다.</p>" : "";
+        add(
+          "생성",
+          "GPU",
+          d,
+          "출력 " +
+            msgTokens(model) +
+            (isOn(r)
+              ? " · 추론 " + n(r.audit[i - 1].thinking, 0) + " 포함"
+              : ""),
+          "<h3>모델이 선택한 함수 · tool call JSON</h3>" +
+            codeblock(m.tool_calls) +
+            thought,
+        );
+        if (db) {
+          const harness = log.get(tool.span_id).content;
+          lastTool = log.get(db.span_id);
+          const cyp =
+            "<h3>템플릿 " +
+            safe(harness.template_id) +
+            "</h3>" +
+            codeblock(harness.cypher) +
+            "<h3>실행 파라미터</h3>" +
+            codeblock(harness.parameters);
+          add(
+            "도구 → 쿼리 변환",
+            "CPU",
+            tool,
+            "템플릿 " + harness.template_id + " · 토큰 해당 없음",
+            '<p class="origin">' +
+              harnessText +
+              "</p><small>도구 시작부터 드라이버 호출 직전까지입니다. 인자 검증과 세션 준비도 포함합니다.</small>" +
+              "<h3>함수와 인자</h3>" +
+              codeblock(m.tool_calls[0].function) +
+              cyp,
+            tool.t_start_ns,
+            db.t_start_ns,
+          );
+          const count = JSON.parse(db.attrs).rows_returned;
+          add(
+            "그래프 조회",
+            "CPU",
+            db,
+            n(count, 0) + "건 반환 · 토큰 해당 없음",
+            '<p class="origin">' +
+              harnessText +
+              "</p><small>드라이버 호출부터 결과와 요약을 전부 읽을 때까지입니다. DB 처리와 통신을 포함합니다.</small>" +
+              cyp,
+          );
+          add(
+            "결과 정리",
+            "CPU",
+            tool,
+            "도구 결과 " + msgTokens(lastTool),
+            "<small>드라이버가 반환한 뒤 세션을 닫고 결과를 검사해 JSON으로 담기까지입니다.</small>" +
+              toolResult(lastTool),
+            db.t_end_ns,
+            tool.t_end_ns,
+          );
+        } else {
+          add(
+            "최종 판정 접수",
+            "CPU",
+            tool,
+            "finish · 토큰 해당 없음",
+            "<small>하네스가 finish의 응답 형식을 검사하고 대화를 마칩니다. 추가 Cypher 실행과 모델 요청은 없습니다.</small>" +
+              codeblock(m.tool_calls[0].function),
+          );
+        }
+      }
+      return items;
+    }
+    function flowCard(r) {
+      steps = makeStages(r);
+      if (!steps[stepIndex]) stepIndex = 0;
+      const turnLabels = ["입금 찾기", "경로 추적", "최종 판정"];
+      const listing = steps
+        .map((t, j) => {
+          const duration = (t.end - t.begin) / 1e6;
+          const header =
+            j === 0 || steps[j - 1].i !== t.i
+              ? '<div class="turn"><span>' +
+                t.i +
+                "턴　" +
+                turnLabels[t.i - 1] +
+                '</span><span class="op">' +
+                safe(t.op) +
+                "</span></div>"
+              : "";
+          return (
+            header +
+            '<button data-step="' +
+            j +
+            '" aria-controls="detail" aria-pressed="false"><span><b class="' +
+            t.device.toLowerCase() +
+            '">' +
+            t.device +
+            "</b>" +
+            t.label +
+            "</span><span>" +
+            n(duration, duration < 1 ? 3 : 2) +
+            " ms</span><small>" +
+            safe(t.tokens) +
+            "</small></button>"
+          );
+        })
+        .join("");
+      return (
+        '<div class="flow-note" id="notice">' +
+        (isOn(r)
+          ? warningOn
+          : "이 대화는 내용 확인용 예시 실행입니다. 아래 시간과 토큰은 이 실행에서 기록했으며 병목 지도 집계에서 제외했습니다.") +
+        "</div>" +
+        '<section class="flow-panel"><div class="flow-main"><div class="panel"><div class="line"><span class="mode-name">' +
+        safe(r.id) +
+        "</span><strong>예시 전체 " +
+        ms(r.ms.e2e) +
+        (isOn(r) ? "　·　추론 " + n(thinkingTotal(r), 0) + " 토큰" : "") +
+        "</strong></div>" +
+        '<div style="margin-top:10px">' +
+        timeline(r, Math.ceil(r.ms.e2e / 100) * 100, true) +
+        "</div></div>" +
+        '<div class="panel flow-detail" id="detail" aria-live="polite"></div></div>' +
+        '<section class="panel stages"><div class="line"><h2>턴별 단계</h2><small>클릭하면 해당 시간과 내용을 표시합니다</small></div>' +
+        listing +
+        '<p class="origin">' +
+        harnessText +
+        "</p><p>CPU와 GPU는 담당 경로를 표시합니다. 시간은 경과 시간으로, 장치 사용 시간과 다릅니다. 입력 처리는 첫 토큰에서 역산한 Prefill, 생성은 첫 토큰부터 마지막 토큰까지입니다.</p></section></section>"
+      );
+    }
+    function showStep(j) {
+      const v = steps[j];
+      if (!v || !$("detail")) return;
+      stepIndex = j;
+      document
+        .querySelectorAll("[data-step]")
+        .forEach((el) =>
+          el.setAttribute("aria-pressed", String(+el.dataset.step === j)),
+        );
+      const plot = document.querySelector(".flow-main .plot");
+      plot.classList.add("focused");
+      plot.querySelector(".outline")?.remove();
+      const bar = [...plot.querySelectorAll("[data-sid]")].find(
+        (el) => el.dataset.sid === v.sid,
+      );
+      plot
+        .querySelectorAll(".active")
+        .forEach((x) => x.classList.remove("active"));
+      bar.classList.add("active");
+      const scale = +bar.dataset.perNs,
+        x =
+          +bar.getAttribute("x") +
+          (v.begin - Number(bar.dataset.begin)) * scale;
+      const w = (v.end - v.begin) * scale;
+      const marker = document.createElementNS(
+        "http://www.w3.org/2000/svg",
+        "rect",
+      );
+      const pad = w < 3 ? 2 : 1;
+      Object.entries({
+        x: x - pad,
+        y: +bar.getAttribute("y") - 2,
+        width: w + 2 * pad,
+        height: +bar.getAttribute("height") + 4,
+        rx: 2,
+        class: "outline",
+      }).forEach(([k, v]) => marker.setAttribute(k, v));
+      bar.parentNode.appendChild(marker);
+      $("detail").innerHTML =
+        '<div class="line"><h2>' +
+        v.i +
+        "턴 · " +
+        v.label +
+        '</h2><span class="tag">' +
+        v.device +
+        "　" +
+        n(v.begin / 1e6, 3) +
+        " – " +
+        n(v.end / 1e6, 3) +
+        " ms</span></div>" +
+        v.html;
+    }
+
+    function kpi(label, v, unit, hint) {
+      return (
+        '<div class="panel"><small>' +
+        label +
+        "</small><strong>" +
+        v +
+        " <em>" +
+        unit +
+        "</em></strong><small>" +
+        hint +
+        "</small></div>"
+      );
+    }
+    function select(id, options, current) {
+      return (
+        '<select id="' +
+        id +
+        '" aria-label="' +
+        {
+          series: "데이터 선택",
+          choice: "조합",
+          trial: "대화 선택",
+          left: "기준",
+          right: "비교",
+        }[id] +
+        '">' +
+        options
+          .map(
+            ([v, t]) =>
+              '<option value="' +
+              v +
+              '" ' +
+              (v == current ? "selected" : "") +
+              ">" +
+              t +
+              "</option>",
+          )
+          .join("") +
+        "</select>"
+      );
+    }
+    function agg(rows, x, y, set) {
+      const ok = rows.filter((r) => r.status === "ok"),
+        stats = {},
+        hi = {},
+        sum = {};
+      for (let k of ["e2e", "paths", "page", "third", ...Object.keys(phases)]) {
+        let v = ok.map((r) => r.ms[k]);
+        stats[k] = q(v);
+        hi[k] = q(v, 0.99);
+        sum[k] = v.reduce((a, b) => a + b, 0);
+      }
+      const dom = lex()
+        ? null
+        : Object.entries(
+            ok.reduce((d, r) => {
+              if (r.dominant) d[r.dominant] = (d[r.dominant] || 0) + 1;
+              return d;
+            }, {}),
+          ).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const key = lex()
+        ? ok.length
+          ? Object.keys(phases).sort((a, b) => sum[b] - sum[a])[0]
+          : null
+        : { neo4j_query: "fetch", queue_wait: "queue" }[dom] || dom;
+      return {
+        title: title(x, y, set),
+        set,
+        x,
+        y,
+        rows,
+        ok,
+        stats,
+        hi,
+        sum,
+        key,
+        dom,
+      };
+    }
+    function groups(set = series) {
+      const dataset = runs.filter(
+        (r) =>
+          r.series === set &&
+          r.purpose !== "content_example" &&
+          !r.warm &&
+          (replay === "all" || String(r.replay) === replay),
+      );
+      const cols = (
+        lex() ? ["resident", "away", "reset1", "reset2"] : ["C", "D"]
+      ).filter((x) => dataset.some((r) => r.x === x));
+      return [...new Set(dataset.map((r) => r.y))]
+        .sort((x, y) => x - y)
+        .flatMap((y) =>
+          cols.map((x) =>
+            agg(
+              dataset.filter((r) => r.x === x && r.y === y),
+              x,
+              y,
+              set,
+            ),
+          ),
+        );
+    }
+    function comparisonGroups() {
+      if (lex() || series === "b9") return groups();
+      return [...groups("b4"), ...groups("b4on")];
+    }
+    function changeMode(next) {
+      if (next === mode) return;
+      if (next === 2 && !lex()) {
+        const g = groups()[a],
+          list = comparisonGroups();
+        const index = list.findIndex(
+          (x) => x.set === g.set && x.y === g.y && x.x === g.x,
+        );
+        const base = list.findIndex(
+          (x) => x.set === "b4" && x.y === g.y && x.x === "C",
+        );
+        if (g.set === "b4on" && base >= 0) {
+          a = base;
+          b = index;
+        } else {
+          a = index;
+          b = a % 2 ? a - 1 : a + 1;
+        }
+      } else if (mode === 2 && !lex()) {
+        const chosen = comparisonGroups()[a];
+        series = chosen.set;
+        a = groups().findIndex((g) => g.x === chosen.x && g.y === chosen.y);
+        b = a % 2 ? a - 1 : a + 1;
+        pick = 0;
+      }
+      showFlow = false;
+      stepIndex = 0;
+      mode = next;
+    }
+    function bar(s, max = s.e2e) {
+      if (!max) return "";
+      return (
+        '<div class="bar">' +
+        Object.keys(phases)
+          .map(
+            (k) =>
+              '<span title="' +
+              phases[k][0] +
+              " " +
+              ms(s[k]) +
+              '" style="background:' +
+              color[k] +
+              ";width:" +
+              (100 * s[k]) / max +
+              '%"></span>',
+          )
+          .join("") +
+        "</div>"
+      );
+    }
+    function controls(gs) {
+      let count = gs.reduce((v, g) => v + g.rows.length, 0);
+      $("tabs").innerHTML = ["병목 지도", "조합 카드", "비교 모드"]
+        .map(
+          (v, i) =>
+            '<button class="' +
+            (mode === i ? "on" : "") +
+            '" data-mode="' +
+            i +
+            '"><span>0' +
+            (i + 1) +
+            "</span>" +
+            v +
+            "</button>",
+        )
+        .join("");
+      $("scope").innerHTML =
+        '<span class="tag">' +
+        (mode === 1 && showFlow ? "내용 확인용 예시 1건" : count + "개 대화") +
+        "</span>" +
+        select(
+          "series",
+          Object.keys(sn)
+            .filter((k) => runs.some((r) => r.series === k))
+            .map((k) => [k, sn[k]]),
+          series === "b4on" ? "b4" : series,
+        );
+      $("series").onchange = (e) => {
+        xView = "home";
+        xN = 1;
+        xStart = "sync";
+        xRoute = "pinned";
+        xVariant = "base";
+        xKind = "C";
+        series = e.target.value;
+        showFlow = false;
+        stepIndex = 0;
+        replay = "all";
+        a = 0;
+        b = 1;
+        pick = 0;
+        mode = 0;
+        render();
+      };
+    }
+    function map(gs) {
+      const cols = [...new Set(gs.map((g) => g.x))],
+        ys = [...new Set(gs.map((g) => g.y))];
+      const on = series === "b4on";
+      let str =
+        (lex() ? "" : xBar() + scenario()) +
+        '<div class="line maphead"><h1>어디에서 시간이 가장 많이 들었을까?</h1>' +
+        (lex()
+          ? '<div class="actions"><small>최근 문맥 재계산</small><div class="switch">' +
+            [
+              ["all", "전체"],
+              ["true", "켬"],
+              ["false", "끔"],
+            ]
+              .map(
+                ([v, t]) =>
+                  '<button class="' +
+                  (replay === v ? "on" : "") +
+                  '" data-filter="' +
+                  v +
+                  '">' +
+                  t +
+                  "</button>",
+              )
+              .join("") +
+            "</div></div>"
+          : '<div class="actions"><span class="tag">동시 1명</span><span class="tag">최대 3홉</span><span class="tag">DB warm</span><span class="tag">KV 1 GiB / 워커</span>' +
+            (runs.some((r) => r.series === "b4on")
+              ? switcher("thinking", ["Thinking OFF", "Thinking ON"], +on)
+              : "") +
+            "</div>") +
+        "</div>";
+      str +=
+        '<p class="lead">' +
+        (lex()
+          ? "“999번 계좌가 입금 직후 돈을 보낸 곳이 등록된 정산 계좌인가요?”　마지막 판단을 맡는 워커와 캐시 재사용 여부를 바꿨습니다."
+          : on
+            ? "C 요약만 측정했습니다. 차수별로 대화 3건의 추론 길이를 확인하세요. 비교 모드에서 같은 차수의 OFF와 ON을 나란히 볼 수 있습니다."
+            : "위아래로는 후보 경로 수를, 좌우로는 모델에 돌려주는 결과의 크기를 비교하세요.") +
+        "</p>";
+      str +=
+        '<div class="panel"><div class="line"><div class="actions"><h2>대화 완료 시간</h2>' +
+        switcher("quantile", ["p50 · 중앙값", "p99"], quantileIndex) +
+        "</div>" +
+        legend() +
+        '</div><div class="matrix ' +
+        (lex() ? "legacy" : "") +
+        '" style="grid-template-columns:minmax(75px,13%) repeat(' +
+        (on ? 2 : cols.length) +
+        ',minmax(0,1fr))"><div class="axis">' +
+        (lex() ? "송금 목록" : "중계 계좌 차수") +
+        "</div>" +
+        cols
+          .map(
+            (x) =>
+              '<div class="axis">' +
+              labels[x] +
+              (lex() ? "" : "　·　Thinking " + (on ? "ON" : "OFF")) +
+              "</div>",
+          )
+          .join("") +
+        (on
+          ? '<div class="axis">대화별 추론 토큰　·　1턴 + 2턴 + 3턴</div>'
+          : "");
+      for (let y of ys) {
+        str += lex()
+          ? '<div class="axis">' + n(y, 0) + "건</div>"
+          : '<div class="axis hubaxis"><span class="degree">' +
+            n(y, 0) +
+            "건</span><small>" +
+            hub(y) +
+            "</small></div>";
+        for (let g of gs.filter((s) => s.y === y)) {
+          const c = color[g.key] || "#788aa0";
+          str +=
+            '<button aria-label="' +
+            g.title +
+            '" class="cell" style="--accent:' +
+            c +
+            ";--edge:" +
+            c +
+            "55;--bg:" +
+            c +
+            '0c" data-card="' +
+            gs.indexOf(g) +
+            '"><div class="line"><b>' +
+            dot(
+              c,
+              phases[g.key]?.[0] ||
+                { bolt_rtt: "Bolt 차감 시간", tool_call: "도구 처리" }[g.key] ||
+                "측정 실패",
+            ) +
+            "</b><small>" +
+            g.ok.length +
+            "/" +
+            g.rows.length +
+            '　↗</small></div><div class="num">' +
+            n(quantileIndex ? g.hi.e2e : g.stats.e2e) +
+            " <em>ms</em></div><small>" +
+            (quantileIndex ? "p50" : "p99") +
+            "　" +
+            ms(quantileIndex ? g.stats.e2e : g.hi.e2e) +
+            "</small>" +
+            bar(g.sum) +
+            '<div class="line"><small>' +
+            (lex() ? "1턴" : "2턴") +
+            " 조회 " +
+            ms(lex() ? g.stats.page : g.stats.paths) +
+            "</small><small>3턴 Prefill " +
+            ms(g.stats.third) +
+            "</small></div></button>" +
+            (on ? thinkingSeq(g) : "");
+        }
+      }
+      str +=
+        '</div><div class="caption">' +
+        (lex()
+          ? "색은 항목별 소요 시간 합계가 가장 큰 항목을 뜻합니다. 기존 기록에는 시각이 없어 임계 경로와 타임라인은 표시하지 않습니다."
+          : "색은 대화별 임계 경로 병목의 최빈값입니다. 예열은 제외했습니다. 3회 p99는 최댓값에 가까운 참고치입니다.") +
+        " 막대는 전체 시간의 구성비, 하단 수치는 중앙값입니다. 셀을 누르면 대화를 열 수 있습니다.</div></div>";
+      if (!lex()) return str + mapNotes(gs);
+      str +=
+        '<div class="panel full"><div class="line"><h2>어느 시간을 비교할까요?</h2><button class="primary" data-mode="2">두 조합 비교하기 →</button></div><div class="strip">' +
+        (lex()
+          ? [
+              ["1턴 · 송금 목록", "16건 또는 1,024건을 읽습니다."],
+              ["2턴 · 두 조회를 함께", "정산 계좌와 첫 송금처를 확인합니다."],
+              [
+                "3턴 · 최종 판정",
+                "워커와 캐시 키에 따라 재사용량이 달라집니다.",
+              ],
+            ]
+          : [
+              ["1턴 · 입금 찾기", "동일한 16건에서 입금 거래를 고릅니다."],
+              [
+                "2턴 · 경로 추적",
+                "중계 계좌에서 직접 보내거나 한 곳을 더 거칩니다.",
+              ],
+              [
+                "3턴 · 최종 판정",
+                "요약과 상세의 새 입력 토큰 수를 비교합니다.",
+              ],
+            ]
+        )
+          .map(
+            (z) => "<div><b>" + z[0] + "</b><small>" + z[1] + "</small></div>",
+          )
+          .join("") +
+        "</div><p>" +
+        (lex()
+          ? "같은 워커는 처음 두 요청을 처리한 엔진입니다. 다른 워커는 그 이력이 없는 다른 엔진입니다. 새 키 ①·②는 같은 워커의 캐시 재사용을 막은 두 대조 조건입니다."
+          : "차수는 999번에서 보낸 송금 수입니다. 조회는 질의 전송부터 결과를 모두 읽을 때까지, Prefill은 요청 배정부터 첫 토큰까지입니다.") +
+        "</p></div>";
+      return str;
+    }
+    function table(head, rows) {
+      return (
+        "<table><thead><tr>" +
+        head.map((v) => "<th>" + v + "</th>").join("") +
+        "</tr></thead><tbody>" +
+        rows
+          .map(
+            (row) =>
+              "<tr>" +
+              row.map((td) => "<td>" + td + "</td>").join("") +
+              "</tr>",
+          )
+          .join("") +
+        "</tbody></table>"
+      );
+    }
+    function graph(r, max, width = 1070, caps = {}) {
+      const mini = width < 750,
+        W = width,
+        H = 314,
+        L = mini ? 82 : 108,
+        R = W - 17,
+        X = (t) => L + ((R - L) * t) / 1e6 / max,
+        M = (t) => n(t / 1e6, 1) + " ms";
+      function rect(x, y, w, h, fill, info = "", op = 1, rx = 2, span = null) {
+        return (
+          '<rect x="' +
+          x +
+          '" y="' +
+          y +
+          '" width="' +
+          Math.max(0, w) +
+          '" height="' +
+          h +
+          '" rx="' +
+          rx +
+          '" fill="' +
+          fill +
+          '" opacity="' +
+          op +
+          '" ' +
+          (span
+            ? ' data-sid="' +
+              safe(span.span_id) +
+              '" data-begin="' +
+              Number(span.t_start_ns) +
+              '" data-per-ns="' +
+              (R - L) / 1e6 / max +
+              '" '
+            : "") +
+          (info ? 'data-info="' + safe(info) + '"' : "") +
+          "/>"
+        );
+      }
+      function text(x, y, t, anchor = "start") {
+        return (
+          '<text x="' +
+          x +
+          '" y="' +
+          y +
+          '" text-anchor="' +
+          anchor +
+          '">' +
+          t +
+          "</text>"
+        );
+      }
+      let s =
+        '<svg role="img" aria-label="대화의 세 턴과 GPU별 활동" viewBox="0 0 ' +
+        W +
+        " " +
+        H +
+        '">';
+      let act = r.activity,
+        end = r.ms.e2e * 1e6;
+      const Q = r.spans.find(
+        (v) => v.span_type === "neo4j_query" && v.turn === 2,
+      );
+      for (const [a, b] of [[Q.t_start_ns, Q.t_end_ns]])
+        s += rect(X(a), 23, X(b) - X(a), 277, "#cbeee8", "", 0.58, 0);
+      for (let [a, b] of act.shade)
+        s += rect(X(a), 23, X(b) - X(a), 277, "#ffc278", "", 0.62, 0);
+      for (let i = 0; i <= (mini ? 4 : 8); i++) {
+        let t = (max * i) / (mini ? 4 : 8),
+          x = X(t * 1e6);
+        s +=
+          rect(x, 23, 1, 277, "#dbe2ec", "", 1, 0) +
+          text(
+            x,
+            14,
+            n(t, 0),
+            i === 0 ? "start" : i === (mini ? 4 : 8) ? "end" : "middle",
+          );
+      }
+      s += text(0, 14, "시간 (ms)");
+      for (let i = 1; i <= 3; i++) {
+        const y = 26 + (i - 1) * 30;
+        s += text(
+          0,
+          y + 15,
+          ["", "1  입금 찾기", "2  경로 추적", "3  최종 판정"][i],
+        );
+        for (let v of r.spans.filter(
+          (v) => v.turn === i && v.span_type !== "bolt_rtt",
+        )) {
+          const type = v.span_type,
+            attrs = JSON.parse(v.attrs),
+            offset = type === "agent_step" ? 0 : type === "neo4j_query" ? 6 : 2;
+          let info =
+            type +
+            "  ·  " +
+            n((v.t_end_ns - v.t_start_ns) / 1e6, 3) +
+            " ms\n" +
+            M(v.t_start_ns) +
+            " – " +
+            M(v.t_end_ns) +
+            (attrs.anchored ? "  ·  첫 토큰 기준 역산" : "");
+          if (type === "prefill")
+            info +=
+              "\n입력 " +
+              attrs.prompt_tokens +
+              "  ·  재사용 " +
+              attrs.cached_tokens +
+              " 토큰";
+          if (type === "neo4j_query") {
+            const bolt = r.spans.find(
+              (w) =>
+                w.parent_span_id === v.span_id && w.span_type === "bolt_rtt",
+            );
+            info +=
+              "\n반환 " +
+              attrs.rows_returned +
+              "건" +
+              (bolt
+                ? "  ·  Bolt 차감 " +
+                  n((bolt.t_end_ns - bolt.t_start_ns) / 1e6, 3) +
+                  " ms"
+                : "");
+          }
+          s += rect(
+            X(v.t_start_ns),
+            y + offset,
+            Math.max(0.6, X(v.t_end_ns) - X(v.t_start_ns)),
+            22 - offset * 2,
+            type === "agent_step" ? "#e2e8f1" : color[type],
+            info,
+            1,
+            2,
+            v,
+          );
+        }
+      }
+      for (let gpu = 0; gpu < 3; gpu++) {
+        let top = 126 + gpu * 24,
+          vs = r.gpu_metrics.filter((v) => v.gpu_id === gpu);
+        s +=
+          text(0, top + 13, "GPU " + gpu) +
+          rect(L, top, X(end) - L, 18, "#f0f2f5");
+        for (let i = 1; i < vs.length; i++) {
+          let a = vs[i - 1].ts_ns,
+            b = vs[i].ts_ns,
+            v = vs[i][act.sensor];
+          if (
+            v == null ||
+            b - a > (act.sensor === "sm_active" ? 150 : 300) * 1e6
+          )
+            continue;
+          const l = X(Math.max(0, a)),
+            h = X(Math.min(end, b));
+          s += rect(
+            l,
+            top,
+            Math.max(0, h - l - 0.6),
+            18,
+            v <= 0.05 ? "#f4cf96" : "#10569c",
+            "GPU " + gpu + "  ·  " + pct(v) + "\n" + M(a) + " – " + M(b),
+            v <= 0.05 ? 0.94 : 0.16 + v * 0.84,
+            0,
+          );
+        }
+      }
+      for (let [key, y, title, col] of [
+        ["num_waiting", 205, "대기 요청", "#be7108"],
+        ["kv_cache_usage", 257, "KV 점유율", "#1e827e"],
+      ]) {
+        let list = r.vllm_metrics,
+          cap =
+            caps[key] ||
+            Math.max(
+              key === "num_waiting" ? 1 : 0.001,
+              ...list.map((v) => v[key]),
+            );
+        s +=
+          text(0, y + 13, title) +
+          text(
+            0,
+            y + 30,
+            (key === "num_waiting" ? n(cap, 0) + "건" : n(cap * 100, 2) + "%") +
+              " ↑",
+          );
+        s += rect(L, y + 37, R - L, 1, "#d2dce8");
+        let dots = list.map((v) => [
+          X(v.ts_ns),
+          y + 37 - (v[key] / cap) * 33,
+          v,
+        ]);
+        s +=
+          '<polyline points="' +
+          dots.map(([x, b]) => x + "," + b).join(" ") +
+          '" stroke="' +
+          col +
+          '" fill="none" stroke-width="1.6"/>';
+        for (let [x, b, v] of dots)
+          s +=
+            '<circle cx="' +
+            x +
+            '" cy="' +
+            b +
+            '" r="3.6" fill="' +
+            col +
+            '" data-info="' +
+            title +
+            "  ·  " +
+            (key === "num_waiting" ? v[key] + "건" : n(v[key] * 100, 3) + "%") +
+            "  ·  " +
+            M(v.ts_ns) +
+            '"/>';
+      }
+      return '<div class="plot">' + s + "</svg></div>";
+    }
+    function focus(r) {
+      let a = r.activity;
+      return !a
+        ? "시각 없음"
+        : a.low_ms == null
+          ? "판정 보류"
+          : a.low_ms > 0
+            ? "저활동 " + ms(a.low_ms)
+            : "저활동 미관측";
+    }
+    function timeline(r, max, mini = false, caps = {}) {
+      if (!r.spans?.length)
+        return '<div class="fact">기존 자료에는 개별 구간의 시작·종료 시각이 없습니다. 기록된 소요 시간만 표시합니다.</div>';
+      return (
+        '<div class="line"><h2>대화 타임라인</h2><span class="tag">' +
+        (r.activity.sensor === "sm_active"
+          ? "DCGM 1002 · 100 ms"
+          : "GPM · 200 ms") +
+        '</span></div><div class="legend" style="margin-top:10px">' +
+        [
+          dot(color.queue, "대기"),
+          dot(color.prefill, "Prefill"),
+          dot(color.decode, "Decode"),
+          dot(color.tool_call, "도구"),
+          dot(color.fetch, "DB"),
+          dot("#bddbdc", "2턴 조회"),
+          dot("#ffc278", "조회 중 세 GPU 저활동"),
+        ].join("") +
+        "</div>" +
+        graph(
+          r,
+          max,
+          mini ? (r.purpose === "content_example" ? 680 : 518) : 1100,
+          caps,
+        ) +
+        '<div class="caption">GPU 띠는 파란색이 진할수록 활동이 높고, 연한 황색은 5% 이하입니다. 세로 주황 음영은 세 장 모두의 유효 관측 창이 조회 안에 들어가며 각각 5% 이하일 때만 표시합니다.</div><div class="fact"><b>' +
+        focus(r) +
+        "</b>　" +
+        (r.activity.low_ms == null
+          ? "세 장의 관측 창이 조회 안에서 충분히 겹치지 않습니다."
+          : "동시 유효 관측 " +
+            ms(r.activity.valid_ms) +
+            " / 경로 조회 " +
+            ms(r.ms.paths)) +
+        "　전체 저활동 비율 " +
+        pct(r.activity.stall_ratio) +
+        "</div>"
+      );
+    }
+    function turnTable(r) {
+      const audit = isOn(r);
+      const prior = (t) =>
+        t.previous_retained === false
+          ? "미포함"
+          : t.previous_retained === true
+            ? "포함"
+            : "—";
+      return table(
+        [
+          "턴 / 동작",
+          "입력",
+          "KV 재사용",
+          "미캐시",
+          "출력",
+          ...(audit ? ["추론", "직전 추론"] : []),
+          "대기 ms",
+          "Prefill ms",
+          "Decode ms",
+          "DB ms",
+        ],
+        r.turns.map((t, i) => [
+          i +
+            1 +
+            " · " +
+            (i === 0
+              ? "목록"
+              : i === 1
+                ? lex()
+                  ? "병렬 조회"
+                  : "경로 추적"
+                : "판정"),
+          n(t.prompt, 0),
+          n(t.cached, 0),
+          n(t.new, 0),
+          n(t.output, 0),
+          ...(audit ? [n(r.audit[i].thinking, 0), prior(r.audit[i])] : []),
+          n(t.queue),
+          n(t.prefill),
+          n(t.decode),
+          n(t.fetch),
+        ]),
+      );
+    }
+    function card(gs) {
+      const g = gs[a];
+      let head =
+        '<div class="line"><h1>' +
+        g.title +
+        '</h1><div class="actions">' +
+        select(
+          "choice",
+          gs.map((v, i) => [i, v.title]),
+          a,
+        ) +
+        '<button class="primary" data-mode="2">비교 모드 →</button></div></div>';
+      if (!g.ok.length)
+        return head + '<p class="lead">성공한 대화가 없습니다.</p>';
+      const example = examples.find(
+        (e) =>
+          e.y === g.y &&
+          e.x === g.x &&
+          e.series === (g.set === "b4on" ? "flowon" : "flowoff") &&
+          e.status === "ok",
+      );
+      if (example) {
+        head +=
+          '<div class="line viewtools">' +
+          switcher(
+            "view",
+            ["측정 대화 " + g.rows.length + "건", "에이전트 흐름 · 예시 1건"],
+            +showFlow,
+          ) +
+          '<span class="tag">Thinking ' +
+          (g.set === "b4on" ? "ON" : "OFF") +
+          (showFlow ? "　/　별도 실행 · 통계 제외" : "　/　측정값") +
+          "</span></div>";
+        if (showFlow) return head + flowCard(example);
+      }
+      let ordered = [...g.ok].sort((r, s) => r.ms.e2e - s.ms.e2e);
+      if (pick >= ordered.length) pick = 0;
+      let r = ordered[pick],
+        m = r.ms;
+      return (
+        head +
+        '<div class="line lead"><div>조합 E2E　<strong>p50 ' +
+        ms(g.stats.e2e) +
+        "　·　p99 " +
+        ms(g.hi.e2e) +
+        "</strong>　" +
+        g.ok.length +
+        "/" +
+        g.rows.length +
+        "건</div>" +
+        select(
+          "trial",
+          ordered.map((v, i) => [
+            i,
+            v.id +
+              "　" +
+              ms(v.ms.e2e) +
+              (lex() ? " · 재계산 " + (v.replay ? "켬" : "끔") : ""),
+          ]),
+          pick,
+        ) +
+        "</div>" +
+        '<div class="kpi">' +
+        kpi("선택 대화 · 전체", n(m.e2e), "ms", r.id) +
+        kpi(
+          "2턴 · 그래프 조회",
+          n(m.paths),
+          "ms",
+          lex()
+            ? "두 조회가 겹친 시간은 한 번만 계산"
+            : r.hits == null
+              ? "PROFILE 미측정"
+              : "별도 PROFILE " + n(r.hits, 0) + " DB Hits",
+        ) +
+        kpi(
+          "3턴 · 새로 처리할 입력",
+          n(r.turns[2].new, 0),
+          "토큰",
+          "입력 − 재사용",
+        ) +
+        kpi("3턴 · Prefill", n(m.third), "ms", "배정부터 첫 토큰까지") +
+        '</div><div class="panel full">' +
+        (r.spans?.length
+          ? timeline(r, Math.ceil(r.ms.e2e / 100) * 100)
+          : '<div class="line"><h2>선택한 대화의 시간 구성</h2>' +
+            legend() +
+            "</div>" +
+            bar(m) +
+            timeline(r)) +
+        '</div><div class="panel full"><div class="line" style="margin-bottom:10px"><h2>턴별 시간과 토큰</h2><small>입력 · KV 재사용 · 미캐시 · 출력 단위는 토큰</small></div>' +
+        '<div class="turn-summary">' +
+        turnTable(r) +
+        "</div>" +
+        (isOn(r)
+          ? '<p class="routes">도구 경로　' +
+            safe(route(r)) +
+            "　·　출력 중 추론 " +
+            n(thinkingTotal(r), 0) +
+            "토큰　·　직전 추론은 이번 턴 입력에서 확인했습니다.</p>"
+          : "") +
+        '<p class="caption">' +
+        (lex()
+          ? "비스트리밍 요청입니다. Prefill은 요청 배정부터 첫 토큰까지, Decode는 첫 토큰부터 마지막 토큰까지의 엔진 보고 시간입니다."
+          : "대기와 Prefill은 첫 토큰 수신 시각에서 역산했습니다. Decode는 첫 토큰부터 마지막 토큰까지의 실측입니다. Bolt 차감 시간은 조회 막대에 마우스를 올리면 표시됩니다.") +
+        "</p></div>"
+      );
+    }
+    function comparisonNote(left, right) {
+      if (![left, right].some((g) => g.set === "b4on")) return "";
+      const ranges = [left, right].map((g) =>
+        g.ok.map((r) => r.ms.paths).filter(Number.isFinite),
+      );
+      const [lo, hi] = ranges;
+      const nonOverlap =
+        lo.length &&
+        hi.length &&
+        (Math.max(...lo) < Math.min(...hi) ||
+          Math.min(...lo) > Math.max(...hi));
+      const warmNote =
+        left.y === right.y &&
+        left.x === right.x &&
+        left.set !== right.set &&
+        nonOverlap
+          ? '<p id="warm-difference">2턴 조회 범위가 겹치지 않습니다. OFF는 대화로, ON은 동일한 인자의 DB 쿼리로 예열해 차이를 해석할 때 주의해야 합니다.</p>'
+          : "";
+      return (
+        '<aside class="thinking-estimate" id="thinking-estimate"><span class="tag">C 요약 · 거래소 경유</span><div><b>이번 조건의 thinking은 대화당 약 48토큰으로 짧습니다.</b> 토큰당 약 6.61ms 기준, 대화당 thinking이 약 133토큰을 넘으면 거래소 경유 조건에서도 생성이 다시 주요 병목이 될 것으로 추정됩니다 <strong>(측정값 아님).</strong>' +
+        "<small>추론을 더 길게 해도 생성 속도와 나머지 작업량이 같다고 가정했습니다. 차수 100,000의 ON 3건에서 계산한 전환점은 129~137토큰입니다.</small>" +
+        warmNote +
+        "</div></aside>"
+      );
+    }
+    function compare(gs) {
+      const left = gs[a],
+        right = gs[b];
+      const opts = gs.map((v, i) => [i, v.title]);
+      const max =
+        Math.ceil(
+          Math.max(1, ...left.ok.concat(right.ok).map((r) => r.ms.e2e)) / 100,
+        ) * 100;
+      const full = left.ok
+        .concat(right.ok)
+        .flatMap((r) => r.vllm_metrics || []);
+      const caps = {
+        num_waiting: Math.max(1, ...full.map((r) => r.num_waiting)),
+        kv_cache_usage: Math.max(0.001, ...full.map((r) => r.kv_cache_usage)),
+      };
+      const blocks = [left, right]
+        .map((g, i) => {
+          let r = [...g.ok].sort(
+            (u, v) =>
+              Math.abs(u.ms.e2e - g.stats.e2e) -
+              Math.abs(v.ms.e2e - g.stats.e2e),
+          )[0];
+          return (
+            '<div class="panel"><div class="compare-select">' +
+            select(i ? "right" : "left", opts, i ? b : a) +
+            '</div><div class="line summarybox"><b class="big">' +
+            ms(g.stats.e2e) +
+            "</b><small>p50 · " +
+            g.ok.length +
+            "건</small></div>" +
+            (r
+              ? '<p class="caption">중앙값에 가장 가까운 대화 ' +
+                r.id +
+                " · " +
+                ms(r.ms.e2e) +
+                "</p>" +
+                (!lex() && [left, right].some((v) => v.set === "b4on")
+                  ? '<p class="caption fetch-range">2턴 조회 p50 <b>' +
+                    ms(g.stats.paths) +
+                    "</b>　·　범위 " +
+                    n(Math.min(...g.ok.map((v) => v.ms.paths))) +
+                    "~" +
+                    ms(Math.max(...g.ok.map((v) => v.ms.paths))) +
+                    "</p>"
+                  : "") +
+                bar(r.ms, max) +
+                (r.spans?.length
+                  ? timeline(r, max, true, caps)
+                  : '<div class="chart" data-id="' +
+                    (i ? b : a) +
+                    '" data-max="' +
+                    max +
+                    '"></div>')
+              : "측정 실패") +
+            "</div>"
+          );
+        })
+        .join("");
+      let rows = [];
+      for (let [t, get] of [
+        ["전체", (r) => r.ms.e2e],
+        ["목록 조회", (r) => r.ms.page],
+        ["2턴 조회", (r) => r.ms.paths],
+        ["3턴 미캐시 토큰", (r) => r.turns[2].new],
+        ["3턴 Prefill", (r) => r.ms.third],
+        ["전체 Decode", (r) => r.ms.decode],
+        ...(left.set === "b4on" || right.set === "b4on"
+          ? [
+              ["전체 추론 토큰", (r) => (isOn(r) ? thinkingTotal(r) : 0)],
+              ["1턴 미캐시 토큰", (r) => r.turns[0].new],
+              ["2턴 미캐시 토큰", (r) => r.turns[1].new],
+            ]
+          : []),
+      ]) {
+        let vals = [t];
+        for (let p of [0.5, 0.99]) {
+          let v = q(left.ok.map(get), p),
+            w = q(right.ok.map(get), p),
+            diff = v == null || w == null ? null : w - v;
+          vals.push(
+            n(v),
+            n(w),
+            diff == null
+              ? "—"
+              : '<b class="' +
+                  (diff > 0 ? "up" : diff < 0 ? "down" : "") +
+                  '">' +
+                  (diff > 0 ? "+" : "") +
+                  n(diff) +
+                  "</b>",
+          );
+        }
+        rows.push(vals);
+      }
+      return (
+        '<div class="line"><h1>같은 축으로 비교하기</h1>' +
+        legend() +
+        '</div><p class="lead">비교 − 기준 · 시간축 0~' +
+        max +
+        " ms · " +
+        (lex()
+          ? "대화별 E2E 분포를 짧은 순서로 정렬했습니다."
+          : "아래 두 대화의 시간축과 대기 요청·KV 점유율 축을 맞췄습니다. 각 GPU 활동의 색 범위는 0~100%입니다.") +
+        "</p>" +
+        comparisonNote(left, right) +
+        '<div class="two compact">' +
+        blocks +
+        '</div><div class="panel"><div class="line" style="margin-bottom:10px"><h2>분위수별 차이</h2><small>시간 단위는 ms, 토큰 수는 별도 표기</small></div>' +
+        table(
+          [
+            "구간",
+            "기준 p50",
+            "비교 p50",
+            "Δ p50",
+            "기준 p99",
+            "비교 p99",
+            "Δ p99",
+          ],
+          rows,
+        ) +
+        "</div>"
+      );
+    }
+    function paint() {
+      if (!window.echarts) return;
+      const gs = groups();
+      document.querySelectorAll(".chart").forEach((el) => {
+        if (el.firstChild) return;
+        let chart = echarts.init(el, null, { renderer: "svg" });
+        charts.push(chart);
+        let data = gs[+el.dataset.id].ok
+          .map((r) => r.ms.e2e)
+          .sort((a, b) => a - b);
+        chart.setOption({
+          animation: false,
+          grid: { top: 10, bottom: 7, left: 48, right: 8 },
+          xAxis: { type: "category", show: false },
+          yAxis: {
+            max: +el.dataset.max,
+            min: 0,
+            splitNumber: 2,
+            axisLabel: { fontSize: 10 },
+            splitLine: { lineStyle: { color: "#e5eaf0" } },
+          },
+          tooltip: { trigger: "axis", valueFormatter: (v) => ms(v) },
+          series: [
+            { name: "E2E", type: "bar", itemStyle: { color: "#5775bd" }, data },
+          ],
+        });
+      });
+    }
+    function render() {
+      charts.forEach((ch) => ch.dispose());
+      charts = [];
+      const gs = mode === 2 ? comparisonGroups() : groups();
+      if (a >= gs.length) a = 0;
+      if (b >= gs.length) b = gs.length - 1;
+      controls(gs);
+      if (xView !== "home" && sweep && !lex()) {
+        $("tabs")
+          .querySelectorAll("button")
+          .forEach((btn, i) =>
+            btn.classList.toggle("on", i === (mode === 1 ? 1 : 2)),
+          );
+        $("scope").querySelector(".tag").textContent = "추가 실험 · 309개 대화";
+        main.innerHTML = xRender();
+        return;
+      }
+      main.innerHTML =
+        [map, card, compare][mode](gs) +
+        '<div class="tfoot">합성 금융 그래프　·　동시 사용자 1명　·　분위수는 완료한 대화에서 선형 보간　·　— 값 없음　·　' +
+        (lex()
+          ? "12그래프 × 4조건 × 6기동"
+          : "예열과 별도 예시는 집계에서 제외, 실패한 대화는 분모에 유지") +
+        "</div>";
+      for (let key of ["left", "right", "trial", "choice"])
+        if ($(key))
+          $(key).onchange = (e) => {
+            let v = +e.target.value;
+            if (key === "right") b = v;
+            else if (key === "trial") pick = v;
+            else {
+              a = v;
+              pick = 0;
+              if (key === "choice") {
+                b = a % 2 ? a - 1 : a + 1;
+                stepIndex = 0;
+              }
+            }
+            render();
+          };
+      if (mode === 1 && showFlow) showStep(stepIndex);
+      paint();
+    }
+    document.addEventListener("click", (e) => {
+      let t = e.target.closest("button");
+      if (!t) return;
+      if (t.dataset.xview) {
+        xChange("view", t.dataset.xview);
+        return;
+      }
+      if (xView !== "home" && t.dataset.mode != null) {
+        if (t.dataset.mode === "0") xChange("view", "home");
+        else {
+          mode = +t.dataset.mode;
+          render();
+          scrollTo(0, 0);
+        }
+        return;
+      }
+      if (t.dataset.step != null) {
+        showStep(+t.dataset.step);
+        const panel = document.querySelector(".flow-main");
+        const focusTop = panel
+          .querySelector(".plot")
+          .getBoundingClientRect().top;
+        const lower = $("detail").getBoundingClientRect().top;
+        if (
+          innerWidth <= 960 ||
+          lower > innerHeight - 190 ||
+          focusTop < $("notice").offsetHeight
+        ) {
+          window.scrollBy(0, focusTop - $("notice").offsetHeight - 16);
+        }
+        return;
+      }
+      if (t.dataset.quantile != null) {
+        const y = scrollY;
+        quantileIndex = +t.dataset.quantile;
+        render();
+        window.scrollTo(0, y);
+        document
+          .querySelector('[data-quantile="' + quantileIndex + '"]')
+          .focus({ preventScroll: true });
+        return;
+      }
+      if (t.dataset.thinking != null) {
+        series = +t.dataset.thinking ? "b4on" : "b4";
+        a = 0;
+        b = 1;
+        pick = 0;
+        showFlow = false;
+      }
+      if (t.dataset.view != null) {
+        showFlow = +t.dataset.view === 1;
+        stepIndex = 0;
+      }
+      if (t.dataset.mode != null) changeMode(+t.dataset.mode);
+      if (t.dataset.filter != null) {
+        replay = t.dataset.filter;
+        pick = 0;
+      }
+      if (t.dataset.card != null) {
+        a = +t.dataset.card;
+        b = a % 2 ? a - 1 : a + 1;
+        pick = Math.floor((groups()[a].ok.length - 1) / 2);
+        mode = 1;
+        showFlow = false;
+        stepIndex = 0;
+      }
+      render();
+      scrollTo(0, 0);
+    });
+    document.addEventListener("pointermove", (e) => {
+      const v = e.target.closest("[data-info]"),
+        tip = $("tip");
+      tip.style.display = v ? "block" : "none";
+      if (v) {
+        tip.textContent = v.dataset.info;
+        tip.style.left =
+          Math.min(e.clientX + 12, innerWidth - tip.offsetWidth - 8) + "px";
+        tip.style.top =
+          Math.min(e.clientY + 12, innerHeight - tip.offsetHeight - 8) + "px";
+      }
+    });
+    window.addEventListener("resize", () => charts.forEach((c) => c.resize()));
+    function openData(data) {
+      if (data.version !== 1 || !Array.isArray(data.runs))
+        throw Error("형식 오류");
+      xView = "home";
+      sweep = data.sweep || null;
+      quantileIndex = 0;
+      runs = data.runs.filter((r) => r.purpose !== "content_example");
+      examples = (data.examples || []).filter(
+        (r) => r.purpose === "content_example",
+      );
+      showFlow = false;
+      mode = 0;
+      a = 0;
+      b = 1;
+      series = runs.some((r) => r.series === "b4") ? "b4" : "legacy";
+      render();
+    }
+    $("chooser").onchange = async (e) => {
+      let f = e.target.files[0];
+      if (f) openData(JSON.parse(await f.text()));
+    };
+    if (location.protocol !== "file:")
+      fetch("data.json")
+        .then((r) => r.json())
+        .then(openData)
+        .catch(() => {
+          main.insertAdjacentHTML(
+            "beforeend",
+            "<p>data.json을 열지 못했습니다. 파일을 선택하세요.</p>",
+          );
+        });
+  </script>
+  <script
+    async
+    src="https://cdn.jsdelivr.net/npm/echarts@5.6.0/dist/echarts.min.js"
+    onload="paint()"
+  ></script>
+</html>
